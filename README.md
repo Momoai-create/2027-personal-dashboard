@@ -8,7 +8,7 @@
 
 ## 看演示
 
-**[▶ 电脑横屏 · 2 倍速](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop)**　　**[▶ 手机竖屏 · 1.6 倍速](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile)**
+**[▶ 电脑横屏](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop)**　　**[▶ 手机竖屏](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile)**
 
 两段都是 1080p 完整录屏。横屏可以看到山谷从黄昏变到夜晚，竖屏展示了登山打卡、记账、健康记录和愿景板。点下面的截图也能播放对应视频。
 
