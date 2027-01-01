@@ -30,7 +30,7 @@ Every generated file has an independent storage key. The generator refuses to ov
 
 ## Modify the design
 
-Read [the build prompt](PROMPT.en.md) and use the [source repository](https://github.com/Momoai-create/four-seasons-planner) to edit `app/planner/`. With Node.js 22.13 or later, run `npm ci` and `npm run check` to build the single-file template. Keep the wide valley on desktop and the dedicated portrait trail on phones. Preserve the shared progress calculation and the hiker’s position along the trail in both views. Changing the language must leave names, amounts, dates, photos and user-entered text intact.
+Read [the build prompt](PROMPT.en.md) and use the [source repository](https://github.com/Momoai-create/2027-personal-dashboard) to edit `app/planner/`. With Node.js 22.13 or later, run `npm ci` and `npm run check` to build the single-file template. Keep the wide valley on desktop and the dedicated portrait trail on phones. Preserve the shared progress calculation and the hiker’s position along the trail in both views. Changing the language must leave names, amounts, dates, photos and user-entered text intact.
 
 ## Verify and deliver
 
