@@ -8,7 +8,7 @@ I took inspiration from the [2027 planner that Kamna Bhadoriya (@kamnaBhadoriya)
 
 ## Watch the demos
 
-**[▶ Desktop · 2× speed](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)**　　**[▶ Mobile · 1.6× speed](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)**
+**[▶ Desktop](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)**　　**[▶ Mobile](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)**
 
 The two original 1080p recordings show the Chinese interface. The screenshots below show the English version. Select either image to play the corresponding recording.
 
