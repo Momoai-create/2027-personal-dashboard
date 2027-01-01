@@ -1,3 +1,4 @@
+import { en, t, switchLanguage } from './locale';
 import { useState, useRef } from 'react';
 import {
   Download,
@@ -26,28 +27,33 @@ export function SeasonSwitch({ mini = false }: { mini?: boolean }) {
   return (
     <div className={'season-switch' + (mini ? ' mini' : '')}>
       <div className="season-heading">
-        <span>四季</span>
+        <span>{t('四季', 'Seasons')}</span>
         <button
           className={'auto-season' + (automatic ? ' on' : '')}
-          title="按所选日期自动切换季节"
+          title={t('按所选日期自动切换季节', 'Match the season to the selected date')}
           aria-pressed={automatic}
           onClick={() =>
-            prefs({ season: automatic ? season : 'auto' }, automatic ? '已固定当前季节' : '季节跟随日期变化')
+            prefs(
+              { season: automatic ? season : 'auto' },
+              automatic
+                ? t('已固定当前季节', 'Season locked')
+                : t('季节跟随日期变化', 'Season now follows the selected date'),
+            )
           }
         >
           <CalendarDays size={13} />
-          {automatic ? '随日期' : '自动'}
+          {automatic ? t('随日期', 'By date') : t('自动', 'Auto')}
         </button>
       </div>
-      <div className="season-options" role="group" aria-label="切换季节">
+      <div className="season-options" role="group" aria-label={t('切换季节', 'Choose season')}>
         {seasons.map((s) => {
           const Glyph = seasonGlyph[s];
           return (
             <button
               key={s}
               aria-pressed={season === s}
-              aria-label={seasonNames[s] + '季'}
-              title={'切换到' + seasonNames[s] + '季'}
+              aria-label={t(seasonNames[s] + '季', seasonNames[s])}
+              title={t(`切换到${seasonNames[s]}季`, `Switch to ${seasonNames[s]}`)}
               onClick={() => prefs({ season: s })}
             >
               <Glyph size={mini ? 15 : 19} />
@@ -72,7 +78,9 @@ export function Wardrobe() {
       onSubmit={stop(() => {
         prefs(
           { avatar, outfit: choices.female, maleOutfit: choices.male },
-          outfit === 'auto' ? '服装已随季节切换' : '已换上' + outfitName[outfit],
+          outfit === 'auto'
+            ? t('服装已随季节切换', 'Outfit now follows the season')
+            : t('已换上', 'Now wearing ') + outfitName[outfit],
         );
         close();
       })}
@@ -99,9 +107,9 @@ export function Wardrobe() {
           checked={outfit === 'auto'}
           onChange={(e) => set(e.target.checked ? 'auto' : season)}
         />
-        跟随季节自动换装
+        {t('跟随季节自动换装', 'Match outfit to season')}
       </label>
-      <SaveRow text="穿这套" />
+      <SaveRow text={t('穿这套', 'Wear this')} />
     </form>
   );
 }
@@ -118,7 +126,7 @@ export function YearPicker() {
         }
       })}
     >
-      <Field title="计划年份">
+      <Field title={t('计划年份', 'Planning year')}>
         <input
           data-first
           type="number"
@@ -129,9 +137,14 @@ export function YearPicker() {
           onChange={(e) => set(e.target.value)}
         />
       </Field>
-      <p className="hint">年份用于年度关键词、旅程和年度视图。自动模式在每年 12 月提前开启下一年。</p>
+      <p className="hint">
+        {t(
+          '年份用于年度关键词、旅程和年度视图。自动模式在每年 12 月提前开启下一年。',
+          'This year applies to your word, Journey and Year views. Auto starts planning for next year in December.',
+        )}
+      </p>
       <SaveRow
-        text="选定"
+        text={t('选定', 'Apply')}
         extra={
           <button
             type="button"
@@ -141,7 +154,7 @@ export function YearPicker() {
               close();
             }}
           >
-            自动（{planningYear(date)} 年）
+            {t(`自动（${planningYear(date)} 年）`, `Auto (${planningYear(date)})`)}
           </button>
         }
       />
@@ -149,12 +162,12 @@ export function YearPicker() {
   );
 }
 export const statusNames = {
-  loading: '读取中',
+  loading: t('读取中', 'Loading'),
 
-  local: '已存本机',
-  failed: '保存失败',
+  local: t('已存本机', 'Saved locally'),
+  failed: t('保存失败', 'Save failed'),
 
-  blocked: '无法读取',
+  blocked: t('无法读取', 'Cannot open'),
 };
 export function DataSettings() {
   const { vault, session, toast, close } = usePlan();
@@ -168,13 +181,19 @@ export function DataSettings() {
     try {
       await fn();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : '操作未成功，请再试一次。');
+      setErr(
+        e instanceof Error
+          ? e.message
+          : t('操作未成功，请再试一次。', 'Something went wrong. Please try again.'),
+      );
     } finally {
       setBusy('');
     }
   }
   const { status, detail, written } = session;
-  const message = written ? new Date(written).toLocaleString('zh-CN', { hour12: false }) : '还没有修改记录';
+  const message = written
+    ? new Date(written).toLocaleString(t('zh-CN', 'en-US'), { hour12: false })
+    : t('还没有修改记录', 'No changes yet');
   return (
     <div className="stack">
       <div className="inset stack small-gap">
@@ -185,64 +204,77 @@ export function DataSettings() {
           </b>
         </div>
         <p className="sub">{message}</p>
-        <p className="hint">数据保存在当前浏览器里。换设备或清理浏览数据前，请先导出备份。</p>
+        <p className="hint">
+          {t(
+            '数据保存在当前浏览器里。换设备或清理浏览数据前，请先导出备份。',
+            'Your data stays in this browser. Export a backup before switching devices or clearing browsing data.',
+          )}
+        </p>
         {detail && <p className="error">{detail}</p>}
       </div>
       <div className="row between">
-        <h3>手帐备份</h3>
+        <h3>{t('手帐备份', 'Backups')}</h3>
       </div>
-      <p className="hint">备份包含所有日期的记录、个人设置和愿景板照片，请妥善保存。</p>
+      <p className="hint">
+        {t(
+          '备份包含所有日期的记录、个人设置和愿景板照片，请妥善保存。',
+          'Keep your backup safe. It includes all your entries, settings and vision board photos.',
+        )}
+      </p>
       <div className="pair">
         <button
           type="button"
           className="primary"
           disabled={!!busy}
-          onClick={() => void run('正在导出', () => vault.backup())}
+          onClick={() => void run(t('正在导出', 'Exporting'), () => vault.backup())}
         >
           <Download size={17} />
-          导出备份
+          {t('导出备份', 'Export backup')}
         </button>
         <button type="button" className="light" disabled={!!busy} onClick={() => file.current?.click()}>
           <FileUp size={17} />
-          导入备份
+          {t('导入备份', 'Import backup')}
         </button>
       </div>
       <input
         hidden
         type="file"
         ref={file}
-        aria-label="选择备份"
+        aria-label={t('选择备份', 'Choose a backup')}
         accept=".json,application/json"
         onChange={(e) => {
           const selected = e.target.files?.[0];
           e.target.value = '';
           prepare(undefined);
-          if (selected) void run('正在检查备份', async () => prepare(await parseBackup(selected)));
+          if (selected)
+            void run(t('正在检查备份', 'Checking backup'), async () => prepare(await parseBackup(selected)));
         }}
       />
       {restore && (
         <div className="inset stack">
-          <b>{restore.data.prefs.name} 的备份</b>
+          <b>{t(`${restore.data.prefs.name} 的备份`, `Backup for ${restore.data.prefs.name}`)}</b>
           <p>
-            内含 {restore.data.entries.length} 条安排、{restore.data.habits.length} 个习惯和{' '}
-            {restore.data.visions.length} 张愿景卡。恢复后将替换当前记录。
+            {t(
+              `内含 ${restore.data.entries.length} 条安排、${restore.data.habits.length} 个习惯和 ${restore.data.visions.length} 张愿景卡。恢复后将替换当前记录。`,
+              `Entries: ${restore.data.entries.length} · Habits: ${restore.data.habits.length} · Vision cards: ${restore.data.visions.length}. Restoring will replace your current data.`,
+            )}
           </p>
           <button
             className="danger"
             type="button"
             disabled={!!busy}
             onClick={() =>
-              void run('正在导入', async () => {
+              void run(t('正在导入', 'Importing'), async () => {
                 await vault.restore(restore);
-                toast('备份已恢复');
+                toast(t('备份已恢复', 'Backup restored'));
                 close();
               })
             }
           >
-            确认替换并恢复
+            {t('确认替换并恢复', 'Replace data and restore')}
           </button>
           <button className="link" type="button" onClick={() => prepare(undefined)}>
-            取消导入
+            {t('取消导入', 'Cancel import')}
           </button>
         </div>
       )}
@@ -265,15 +297,27 @@ export function Settings() {
     [err, setErr] = useState('');
   async function alerts() {
     if (v.alerts) return prefs({ alerts: false });
-    if (!('Notification' in window)) return setErr('当前浏览器不支持系统通知，仍可在手帐内接收提醒。');
+    if (!('Notification' in window))
+      return setErr(
+        t(
+          '当前浏览器不支持系统通知，仍可在手帐内接收提醒。',
+          'This browser doesn’t support system notifications. Reminders still appear in your dashboard.',
+        ),
+      );
     try {
       const result = await Notification.requestPermission();
       if (result === 'granted') {
         prefs({ alerts: true });
         setErr('');
-      } else setErr('浏览器未允许通知，仍会在手帐内提醒。');
+      } else
+        setErr(
+          t(
+            '浏览器未允许通知，仍会在手帐内提醒。',
+            'Notifications are blocked. Reminders still appear in your dashboard.',
+          ),
+        );
     } catch {
-      setErr('请在浏览器的站点设置中允许通知。');
+      setErr(t('请在浏览器的站点设置中允许通知。', 'Allow notifications in your browser’s site settings.'));
     }
   }
   const commit = () => {
@@ -283,63 +327,75 @@ export function Settings() {
     <div className="stack settings">
       <form className="inline-form" onSubmit={stop(commit)}>
         <input
-          aria-label="昵称"
+          aria-label={t('昵称', 'Nickname')}
           maxLength={24}
           value={name}
           onChange={(e) => set(e.target.value)}
-          placeholder="怎么称呼你"
+          placeholder={t('怎么称呼你', 'What should we call you?')}
           required
         />
         <button className="primary" disabled={!name.trim() || name.trim() === v.name}>
-          修改昵称
+          {t('修改昵称', 'Edit nickname')}
         </button>
       </form>
+      <button className="list-link language-switch" type="button" onClick={switchLanguage}>
+        <span>{t('语言', 'Language')}</span>
+        <span className="row" lang={t('en', 'zh-CN')}>
+          {t('English', '简体中文')}
+          <ChevronRight size={16} />
+        </span>
+      </button>
       <div className="inset">
         <SeasonSwitch />
       </div>
       <div className="row between wrap">
-        <b>山间光线</b>
+        <b>{t('山间光线', 'Time of day')}</b>
         <Daylight />
       </div>
-      <button className="list-link" onClick={() => open('换装', <Wardrobe />)}>
+      <button className="list-link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
         <span className="row">
           <Shirt size={19} />
-          登山装扮
+          {t('登山装扮', 'Hiker & outfit')}
         </span>
         <span className="row">
           {outfitNames[v.avatar ?? 'female'][outfit]} <ChevronRight size={16} />
         </span>
       </button>
-      <button className="list-link" onClick={() => open('选择计划年份', <YearPicker />)}>
-        <span>计划年份</span>
+      <button
+        className="list-link"
+        onClick={() => open(t('选择计划年份', 'Choose planning year'), <YearPicker />)}
+      >
+        <span>{t('计划年份', 'Planning year')}</span>
         <span className="row">
-          {year} 年{v.year ? '' : ' · 自动'} <ChevronRight size={16} />
+          {year}
+          {!en && ' 年'}
+          {!v.year && t(' · 自动', ' · Auto')} <ChevronRight size={16} />
         </span>
       </button>
       <label className="row between">
-        每周开始于
+        {t('每周开始于', 'Week starts on')}
         <select
           className="inline-select"
           value={v.weekStart}
           onChange={(e) => prefs({ weekStart: e.target.value === '0' ? 0 : 1 })}
         >
-          <option value="1">星期一</option>
-          <option value="0">星期日</option>
+          <option value="1">{t('星期一', 'Monday')}</option>
+          <option value="0">{t('星期日', 'Sunday')}</option>
         </select>
       </label>
       <label className="checkline between">
-        景色与登山动画
+        {t('景色与登山动画', 'Animate the landscape and hiker')}
         <input type="checkbox" checked={v.motion} onChange={() => prefs({ motion: !v.motion })} />
       </label>
       <label className="checkline between">
-        手帐打开时发送浏览器提醒
+        {t('手帐打开时发送浏览器提醒', 'Browser notifications while the dashboard is open')}
         <input type="checkbox" checked={v.alerts} onChange={() => void alerts()} />
       </label>
       {err && <p className="error">{err}</p>}
-      <button className="list-link" onClick={() => open('数据与备份', <DataSettings />)}>
+      <button className="list-link" onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}>
         <span className="row">
           <HardDrive size={19} />
-          数据与备份
+          {t('数据与备份', 'Data & backups')}
         </span>
         <span className="row">
           {statusNames[session.status]}
@@ -353,7 +409,7 @@ export function Settings() {
           close();
         }}
       >
-        完成
+        {t('完成', 'Done')}
       </button>
     </div>
   );

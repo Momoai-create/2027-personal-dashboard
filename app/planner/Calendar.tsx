@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import {
   ChevronLeft,
@@ -17,7 +18,7 @@ import {
 import { Heading, Card, Caption, IconButton, Add, Empty, DayChooser, usePlan } from './ui';
 import { EntryLine, EntryForm, HabitForm, HabitLine, PriorityLine, PriorityForm } from './Entries';
 import { GoalForm, PostForm, StepLine, StepForm } from './Projects';
-import { TransactionForm, TransactionLine } from './Life';
+import { TransactionForm, TransactionLine, categoryName } from './Life';
 import {
   pretty,
   monthName,
@@ -35,19 +36,19 @@ import {
 import { daily, dayNames, achieved, stages } from './logic';
 
 const filters = {
-  event: ['日程', '#a34463', '#f3c2cf'],
-  reminder: ['提醒', '#c05f22', '#ffe0bc'],
-  task: ['待办', '#246478', '#c2e5ee'],
-  habit: ['习惯', '#396242', '#cee2b9'],
-  goal: ['目标', '#744977', '#e8ccee'],
-  post: ['创作', '#584b90', '#d8d1fa'],
-  money: ['收支', '#32675d', '#c4e2d9'],
-  workout: ['运动', '#885b23', '#f1dea2'],
+  event: [t('日程', 'Event'), '#a34463', '#f3c2cf'],
+  reminder: [t('提醒', 'Alert'), '#c05f22', '#ffe0bc'],
+  task: [t('待办', 'To-do'), '#246478', '#c2e5ee'],
+  habit: [t('习惯', 'Habit'), '#396242', '#cee2b9'],
+  goal: [t('目标', 'Goal'), '#744977', '#e8ccee'],
+  post: [t('创作', 'Post'), '#584b90', '#d8d1fa'],
+  money: [t('收支', 'Money'), '#32675d', '#c4e2d9'],
+  workout: [t('运动', 'Workout'), '#885b23', '#f1dea2'],
 } as const;
 type Filter = keyof typeof filters;
 const keys = Object.keys(filters) as Filter[];
 const colors = (k: Filter) => ({ '--dot': filters[k][1], '--wash': filters[k][2] }) as CSSProperties;
-const views = { month: '月', week: '周', day: '日' } as const;
+const views = { month: t('月', 'Month'), week: t('周', 'Week'), day: t('日', 'Day') } as const;
 type View = keyof typeof views;
 
 export function MorePlans({ day }: { day: string }) {
@@ -55,41 +56,55 @@ export function MorePlans({ day }: { day: string }) {
   return (
     <div className="stack">
       <div className="pair add-menu">
-        <button className="light" onClick={() => open('头等大事', <PriorityForm day={day} />)}>
+        <button
+          className="light"
+          onClick={() => open(t('头等大事', 'Top priority'), <PriorityForm day={day} />)}
+        >
           <Star size={18} />
-          头等大事
+          {t('头等大事', 'Top priority')}
         </button>
-        <button className="light" onClick={() => open('添加习惯', <HabitForm day={day} />)}>
+        <button className="light" onClick={() => open(t('添加习惯', 'Add habit'), <HabitForm day={day} />)}>
           <Heart size={18} />
-          添加习惯
+          {t('添加习惯', 'Add habit')}
         </button>
-        <button className="light" onClick={() => open('添加目标', <GoalForm due={day} />)}>
+        <button className="light" onClick={() => open(t('添加目标', 'Add goal'), <GoalForm due={day} />)}>
           <Flag size={18} />
-          添加目标
+          {t('添加目标', 'Add goal')}
         </button>
-        <button className="light" onClick={() => open('添加内容', <PostForm day={day} />, true)}>
+        <button
+          className="light"
+          onClick={() => open(t('添加内容', 'Add content'), <PostForm day={day} />, true)}
+        >
           <Clapperboard size={18} />
-          添加内容
+          {t('添加内容', 'Add content')}
         </button>
-        <button className="light" onClick={() => open('记一笔', <TransactionForm day={day} />)}>
+        <button
+          className="light"
+          onClick={() => open(t('记一笔', 'Add transaction'), <TransactionForm day={day} />)}
+        >
           <Wallet size={18} />
-          记一笔
+          {t('记一笔', 'Add transaction')}
         </button>
-        <button className="light" onClick={() => open('添加运动', <EntryForm kind="workout" day={day} />)}>
+        <button
+          className="light"
+          onClick={() => open(t('添加运动', 'Add workout'), <EntryForm kind="workout" day={day} />)}
+        >
           <Dumbbell size={18} />
-          添加运动
+          {t('添加运动', 'Add workout')}
         </button>
       </div>
       {journal.goals.some((g) => !achieved(g)) && (
         <div className="list">
-          <h3>给目标安排下一步</h3>
+          <h3>{t('给目标安排下一步', 'Plan your next step')}</h3>
           {journal.goals
             .filter((g) => !achieved(g))
             .map((g) => (
               <button
                 className="list-link"
                 key={g.id}
-                onClick={() => open('计划下一步', <StepForm day={day} goal={g} planned />)}
+                onClick={() =>
+                  open(t('计划下一步', 'Plan next step'), <StepForm day={day} goal={g} planned />)
+                }
               >
                 <span>{g.title}</span>
                 <Plus size={17} />
@@ -122,8 +137,8 @@ export default function Calendar() {
       : view === 'week'
         ? short(days[0]) + ' – ' + short(days[6])
         : pretty(date);
-  const add = () => open('添加安排', <EntryForm day={date} />);
-  const more = () => open('添加到 ' + short(date), <MorePlans day={date} />);
+  const add = () => open(t('添加安排', 'Add item'), <EntryForm day={date} />);
+  const more = () => open(t('添加到 ', 'Add to ') + short(date), <MorePlans day={date} />);
   const pick = (d: string) => {
     if (d === date && view !== 'day') {
       setView('day');
@@ -165,9 +180,12 @@ export default function Calendar() {
           g.title,
           achieved(g),
           details && (
-            <button className="list-link" onClick={() => open('编辑目标', <GoalForm goal={g} />)}>
+            <button
+              className="list-link"
+              onClick={() => open(t('编辑目标', 'Edit goal'), <GoalForm goal={g} />)}
+            >
               <span>{g.title}</span>
-              <small>{achieved(g) ? '已达成' : '到期'}</small>
+              <small>{achieved(g) ? t('已达成', 'Achieved') : t('到期', 'Due')}</small>
             </button>
           ),
         );
@@ -182,7 +200,10 @@ export default function Calendar() {
           p.title,
           p.status === 'published',
           details && (
-            <button className="list-link" onClick={() => open('编辑内容', <PostForm post={p} />, true)}>
+            <button
+              className="list-link"
+              onClick={() => open(t('编辑内容', 'Edit content'), <PostForm post={p} />, true)}
+            >
               <span>{p.title}</span>
               <small>{stages[p.status]}</small>
             </button>
@@ -192,7 +213,7 @@ export default function Calendar() {
       if (r.date === day)
         addItem(
           'money',
-          r.category + ' ' + (r.type === 'income' ? '+' : '−') + money(r.amount),
+          categoryName(r.category) + ' ' + (r.type === 'income' ? '+' : '−') + money(r.amount),
           false,
           details && <TransactionLine record={r} />,
         );
@@ -201,9 +222,9 @@ export default function Calendar() {
   const selected = records(date, true);
   return (
     <>
-      <Heading sub="按月、按周或按天，看看接下来有什么安排。">
+      <Heading sub={t('按月、按周或按天，看看接下来有什么安排。', 'See your plans by month, week or day.')}>
         <Add primary onClick={add}>
-          添加日程
+          {t('添加日程', 'Add event')}
         </Add>
       </Heading>
       <div className="stack calendar-page">
@@ -212,23 +233,26 @@ export default function Calendar() {
             <div className="row tight">
               <IconButton
                 icon={ChevronLeft}
-                title="往前翻"
+                title={t('往前翻', 'Previous')}
                 disabled={!isDate(previous(-1))}
                 onClick={() => setDate(previous(-1))}
               />
-              <button className="date-label" onClick={() => open('选择日期', <DayChooser />)}>
+              <button
+                className="date-label"
+                onClick={() => open(t('选择日期', 'Choose date'), <DayChooser />)}
+              >
                 {title}
                 <ChevronDown size={14} />
               </button>
               <IconButton
                 icon={ChevronRight}
-                title="往后翻"
+                title={t('往后翻', 'Next')}
                 disabled={!isDate(previous(1))}
                 onClick={() => setDate(previous(1))}
               />
             </div>
             <button className="chip" onClick={() => setDate(now)}>
-              今天
+              {t('今天', 'Today')}
             </button>
             <div className="segment push">
               {(Object.keys(views) as View[]).map((k) => (
@@ -239,16 +263,18 @@ export default function Calendar() {
             </div>
             <button className="light" onClick={more}>
               <Plus size={17} />
-              更多记录
+              {t('更多记录', 'More')}
             </button>
           </div>
-          <div className="row wrap filters" aria-label="显示分类">
+          <div className="row wrap filters" aria-label={t('显示分类', 'Show categories')}>
             {keys.map((k) => (
               <button
                 key={k}
                 style={colors(k)}
                 aria-pressed={!hidden.includes(k)}
-                onClick={() => setHidden(hidden.includes(k) ? hidden.filter((t) => t !== k) : [...hidden, k])}
+                onClick={() =>
+                  setHidden(hidden.includes(k) ? hidden.filter((key) => key !== k) : [...hidden, k])
+                }
               >
                 <i />
                 {filters[k][0]}
@@ -257,7 +283,7 @@ export default function Calendar() {
             {hidden.length > 0 && (
               <button className="clear-filter" onClick={() => setHidden([])}>
                 <RefreshCcw size={13} />
-                全选
+                {t('全选', 'Show all')}
               </button>
             )}
           </div>
@@ -265,7 +291,8 @@ export default function Calendar() {
             <div className={'calendar-grid v-' + view}>
               {days.slice(0, 7).map((day) => (
                 <div className="weekday" key={'w' + day}>
-                  周{dayNames[weekDay(day)]}
+                  {!en && '周'}
+                  {dayNames[weekDay(day)]}
                 </div>
               ))}
               {days.map((day) => {
@@ -278,12 +305,19 @@ export default function Calendar() {
                     className={'cal-cell' + (day.startsWith(month) ? '' : ' outside')}
                     aria-current={day === now ? 'date' : undefined}
                     aria-pressed={day === date}
-                    aria-label={pretty(day) + ' ' + list.length + ' 条记录'}
+                    aria-label={
+                      en
+                        ? `${pretty(day)}, ${list.length} ${list.length === 1 ? 'entry' : 'entries'}`
+                        : pretty(day) + ' ' + list.length + ' 条记录'
+                    }
                     disabled={!isDate(day)}
                     onClick={() => pick(day)}
                   >
                     <span className="day-number">
-                      <small>周{dayNames[weekDay(day)]}</small>
+                      <small>
+                        {!en && '周'}
+                        {dayNames[weekDay(day)]}
+                      </small>
                       <b>{Number(day.slice(-2))}</b>
                     </span>
                     <span className="cal-records">
@@ -309,9 +343,9 @@ export default function Calendar() {
           <Caption title={short(date) + ' · ' + weekName(date)}>
             <div className="row tight">
               <button className="link" onClick={() => go('today', date)}>
-                打开当天 <ArrowUpRight size={15} />
+                {t('打开当天', 'Open day')} <ArrowUpRight size={15} />
               </button>
-              <IconButton title="添加当天安排" onClick={add} icon={Plus} />
+              <IconButton title={t('添加当天安排', 'Add to this day')} onClick={add} icon={Plus} />
             </div>
           </Caption>
           {!selected.length ? (
@@ -320,14 +354,16 @@ export default function Calendar() {
               action={
                 hidden.length ? (
                   <button className="chip" onClick={() => setHidden([])}>
-                    显示全部分类
+                    {t('显示全部分类', 'Show all categories')}
                   </button>
                 ) : (
-                  <Add onClick={add}>添加安排</Add>
+                  <Add onClick={add}>{t('添加安排', 'Add item')}</Add>
                 )
               }
             >
-              {hidden.length ? '这些分类下还没有记录。' : '这一天还没有安排。'}
+              {hidden.length
+                ? t('这些分类下还没有记录。', 'No entries in these categories.')
+                : t('这一天还没有安排。', 'Nothing planned for this day yet.')}
             </Empty>
           ) : (
             <div className="list">

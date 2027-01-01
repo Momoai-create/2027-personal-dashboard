@@ -1,11 +1,12 @@
+import { t, switchLanguage } from './locale';
 import { useEffect, useRef, useState } from 'react';
 import type { Avatar } from './schema';
 import { Hiker } from './Hiker';
 import { Field, SaveRow, stop, usePlan } from './ui';
 
 const roles = [
-  ['female', '女生'],
-  ['male', '男生'],
+  ['female', t('女生', 'Female')],
+  ['male', t('男生', 'Male')],
 ] as const;
 
 export function AvatarButtons({
@@ -19,7 +20,11 @@ export function AvatarButtons({
 }) {
   const { season } = usePlan();
   return (
-    <div className={preview ? 'avatar-options' : 'segment avatar-switch'} role="group" aria-label="选择角色">
+    <div
+      className={preview ? 'avatar-options' : 'segment avatar-switch'}
+      role="group"
+      aria-label={t('选择角色', 'Select a hiker')}
+    >
       {roles.map(([value, label]) => (
         <button type="button" key={value} aria-pressed={selected === value} onClick={() => choose(value)}>
           {preview && (
@@ -57,12 +62,12 @@ function NameField({
   select?: boolean;
 }) {
   return (
-    <Field title="昵称">
+    <Field title={t('昵称', 'Nickname')}>
       <input
         data-first={select ? '' : undefined}
-        aria-label="昵称"
+        aria-label={t('昵称', 'Nickname')}
         maxLength={24}
-        placeholder="怎么称呼你"
+        placeholder={t('怎么称呼你', 'What should we call you?')}
         value={value}
         required
         onChange={(e) => change(e.target.value)}
@@ -83,9 +88,12 @@ export function Nickname() {
       onSubmit={stop(() => {
         if (
           name.trim() &&
-          edit((j) => {
-            j.prefs.name = name.trim();
-          }, '昵称已修改')
+          edit(
+            (j) => {
+              j.prefs.name = name.trim();
+            },
+            t('昵称已修改', 'Nickname updated'),
+          )
         )
           close();
       })}
@@ -133,20 +141,38 @@ export function Welcome() {
         })}
       >
         <header>
-          <h2 id="avatar-heading" tabIndex={-1} autoFocus>
-            选个角色，一起登山
-          </h2>
-          <p className="sub">以后点山上的人物，就能换角色和衣服。</p>
+          <div className="row between wrap">
+            <h2 id="avatar-heading" tabIndex={-1} autoFocus>
+              {t('选个角色，一起登山', 'Choose your hiker')}
+            </h2>
+            <button
+              type="button"
+              className="chip language-switch"
+              lang={t('en', 'zh-CN')}
+              onClick={switchLanguage}
+            >
+              {t('English', '简体中文')}
+            </button>
+          </div>
+          <p className="sub">
+            {t(
+              '以后点山上的人物，就能换角色和衣服。',
+              'Tap your hiker anytime to switch characters or outfits.',
+            )}
+          </p>
         </header>
         <AvatarButtons selected={avatar} choose={choose} preview />
         <NameField value={name} change={change} />
         {error && (
           <p className="error" role="alert">
-            暂时无法保存，请检查浏览器的存储权限。
+            {t(
+              '暂时无法保存，请检查浏览器的存储权限。',
+              'Couldn’t save. Check your browser’s storage permissions.',
+            )}
           </p>
         )}
         <button type="submit" className="primary" disabled={!avatar || !name.trim()}>
-          进入手帐
+          {t('进入手帐', 'Open dashboard')}
         </button>
       </form>
     </dialog>

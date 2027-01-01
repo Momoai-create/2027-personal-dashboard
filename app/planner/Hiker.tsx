@@ -1,3 +1,4 @@
+import { t } from './locale';
 import type { Avatar } from './schema';
 import type { Season } from './dates';
 
@@ -86,12 +87,17 @@ const menswear: typeof closet = {
   },
 };
 export const outfitNames = {
-  male: { spring: '松绿冲锋衣', summer: '海蓝短袖', autumn: '焦糖夹克', winter: '靛蓝羽绒服' },
+  male: {
+    spring: t('松绿冲锋衣', 'Pine shell'),
+    summer: t('海蓝短袖', 'Ocean blue tee'),
+    autumn: t('焦糖夹克', 'Caramel jacket'),
+    winter: t('靛蓝羽绒服', 'Indigo puffer'),
+  },
   female: {
-    spring: '樱粉风衣',
-    summer: '草帽短袖',
-    autumn: '枫红针织衫',
-    winter: '莓果羽绒服',
+    spring: t('樱粉风衣', 'Cherry windbreaker'),
+    summer: t('草帽短袖', 'Straw hat & tee'),
+    autumn: t('枫红针织衫', 'Maple sweater'),
+    winter: t('莓果羽绒服', 'Berry puffer'),
   },
 };
 

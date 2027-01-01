@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { useEffect, useRef, type ReactNode } from 'react';
 import {
   ChevronLeft,
@@ -83,26 +84,29 @@ function PhoneMenu({ status, yearLogo }: { status: ReactNode; yearLogo: ReactNod
       <div className="inset phone-weather">
         <SeasonSwitch />
         <div className="row between phone-modes">
-          <strong>光线</strong>
+          <strong>{t('光线', 'Light')}</strong>
           <Daylight />
         </div>
       </div>
       <div className="phone-options">
-        <button className="light" onClick={() => open('添加安排', <EntryForm day={date} kind="task" />)}>
+        <button
+          className="light"
+          onClick={() => open(t('添加安排', 'Add a plan'), <EntryForm day={date} kind="task" />)}
+        >
           <CalendarPlus size={18} />
-          添加安排
+          {t('添加安排', 'Add a plan')}
         </button>
-        <button className="light" onClick={() => open('换装', <Wardrobe />)}>
+        <button className="light" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
           <Shirt size={18} />
-          角色换装
+          {t('角色换装', 'Hiker & outfit')}
         </button>
       </div>
       <div className="row between phone-settings">
         {yearLogo}
         {status}
-        <button className="chip" onClick={() => open('手帐设置', <Settings />)}>
+        <button className="chip" onClick={() => open(t('手帐设置', 'Settings'), <Settings />)}>
           <Settings2 size={17} />
-          手帐设置
+          {t('手帐设置', 'Settings')}
         </button>
       </div>
     </div>
@@ -125,7 +129,11 @@ function PhoneDock() {
     return () => window.removeEventListener('resize', reveal);
   }, [page]);
   return (
-    <nav className="phone-dock" aria-label="快捷导航，可横向滑动" ref={bar}>
+    <nav
+      className="phone-dock"
+      aria-label={t('快捷导航，可横向滑动', 'Quick navigation, swipe for more')}
+      ref={bar}
+    >
       {navItems.map((p) => {
         const Icon = phoneIcons[p] || pages[p][1];
         return (
@@ -169,7 +177,11 @@ export function PhoneNavigation({
     };
   }, [page, season, period]);
   const back = typeof window !== 'undefined' && !!window.history.state?.fromJournal;
-  const label = back ? '返回上一页' : page !== 'today' || date !== now ? '回到今天' : '手帐目录';
+  const label = back
+    ? t('返回上一页', 'Go back')
+    : page !== 'today' || date !== now
+      ? t('回到今天', 'Back to today')
+      : t('手帐目录', 'Dashboard menu');
   const moveBack = () => {
     if (back) {
       history.back();
@@ -192,20 +204,26 @@ export function PhoneNavigation({
           <ChevronLeft size={26} strokeWidth={2} />
         </button>
         <div className="phone-capsule">
-          <button aria-label="搜索手帐" title="手帐助手" onClick={() => open('手帐助手', <Assistant />)}>
+          <button
+            aria-label={t('搜索手帐', 'Search')}
+            title={t('手帐助手', 'Dashboard assistant')}
+            onClick={() => open(t('手帐助手', 'Dashboard assistant'), <Assistant />)}
+          >
             <Conversation />
           </button>
           <button
-            aria-label="分享登山进度"
-            title="分享登山进度"
-            onClick={() => open('分享登山进度', <ShareDay />)}
+            aria-label={t('分享登山进度', 'Share progress')}
+            title={t('分享登山进度', 'Share progress')}
+            onClick={() => open(t('分享登山进度', 'Share progress'), <ShareDay />)}
           >
             <Share size={21} strokeWidth={1.7} />
           </button>
           <button
-            aria-label="全部"
-            title="全部页面、四季与设置"
-            onClick={() => open('我的手帐', <PhoneMenu status={status} yearLogo={yearLogo} />)}
+            aria-label={t('全部', 'More')}
+            title={t('全部页面、四季与设置', 'All pages, seasons and settings')}
+            onClick={() =>
+              open(t('我的手帐', 'My dashboard'), <PhoneMenu status={status} yearLogo={yearLogo} />)
+            }
           >
             <Ellipsis size={23} />
           </button>

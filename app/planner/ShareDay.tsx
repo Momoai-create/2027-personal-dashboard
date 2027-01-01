@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, Share } from 'lucide-react';
 import { usePlan } from './ui';
@@ -22,10 +23,13 @@ async function renderCard(svg: SVGSVGElement) {
     canvas.width = 1170;
     canvas.height = 1968;
     const context = canvas.getContext('2d');
-    if (!context) throw Error('无法创建图片');
+    if (!context) throw Error(t('无法创建图片', 'Couldn’t create the image.'));
     context.drawImage(img, 0, 0, canvas.width, canvas.height);
     return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(Error('无法保存图片'))), 'image/png'),
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(Error(t('无法保存图片', 'Couldn’t save the image.')))),
+        'image/png',
+      ),
     );
   } finally {
     URL.revokeObjectURL(url);
@@ -41,19 +45,30 @@ export function ShareDay() {
   const key = [date, season, period, avatar, outfit, percent, n, done].join('/');
   const file = rendered?.key === key ? rendered.file : undefined;
   const [message, say] = useState('');
-  const label = pretty(date) + '  ' + weekName(date);
-  const caption = n ? '完成 ' + done + ' / ' + n + ' 项' + (top ? '  ·  已登顶' : '') : '从山脚出发';
-  const summary = label + '，我的登山进度 ' + percent + '%，' + caption + '。';
+  const label = en ? `${weekName(date)}, ${pretty(date)}` : pretty(date) + '  ' + weekName(date);
+  const caption = n
+    ? t(`完成 ${done} / ${n} 项${top ? '  ·  已登顶' : ''}`, `${done} of ${n} done`)
+    : t('从山脚出发', 'At base camp');
+  const summary = t(
+    `${label}，我的登山进度 ${percent}%，${caption}。`,
+    `${label} · ${percent}% · ${caption}${top ? ' · Summit reached!' : ''}`,
+  );
   useEffect(() => {
     let current = true;
     if (poster.current)
       renderCard(poster.current)
         .then((blob) => {
           if (current)
-            setRendered({ key, file: new File([blob], '四季手帐-' + date + '.png', { type: 'image/png' }) });
+            setRendered({
+              key,
+              file: new File([blob], t('四季手帐-', 'personal-dashboard-') + date + '.png', {
+                type: 'image/png',
+              }),
+            });
         })
         .catch(() => {
-          if (current) say('图片生成失败，可以截屏保存。');
+          if (current)
+            say(t('图片生成失败，可以截屏保存。', 'Couldn’t create the image. Try taking a screenshot.'));
         });
     return () => {
       current = false;
@@ -65,10 +80,15 @@ export function ShareDay() {
       if (native) await navigator.share({ files: [file] });
       else {
         await navigator.clipboard.writeText(summary);
-        say('已复制进度');
+        say(t('已复制进度', 'Progress copied'));
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') say(native ? '分享未完成，可以先保存图片。' : summary);
+      if ((e as Error).name !== 'AbortError')
+        say(
+          native
+            ? t('分享未完成，可以先保存图片。', 'Couldn’t share the image. Try saving it instead.')
+            : summary,
+        );
     }
   };
   return (
@@ -82,7 +102,10 @@ export function ShareDay() {
         aria-label={summary}
         xmlns="http://www.w3.org/2000/svg"
         textAnchor="middle"
-        fontFamily="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+        fontFamily={t(
+          'PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif',
+          'Avenir Next, Arial, sans-serif',
+        )}
         fill="var(--p-ink)"
       >
         <rect width="390" height="656" fill="var(--p-sky)" />
@@ -102,8 +125,14 @@ export function ShareDay() {
         <text x="195" y="43" fontSize="16" fontWeight="500">
           {label}
         </text>
-        <text x="195" y="87" fontSize="30" fontFamily="Songti SC, SimSun, serif" fontWeight="600">
-          {top ? '今天，登顶了！' : '我的四季手帐'}
+        <text
+          x="195"
+          y="87"
+          fontSize="30"
+          fontFamily={t('Songti SC, SimSun, serif', 'Georgia, serif')}
+          fontWeight="600"
+        >
+          {top ? t('今天，登顶了！', 'Summit reached!') : t('我的四季手帐', 'My climb')}
         </text>
         <rect
           x="107"
@@ -119,24 +148,30 @@ export function ShareDay() {
           {caption}
         </text>
       </svg>
-      <p aria-live="polite">{message || '只分享日期和进度，任务内容仅自己可见。'}</p>
+      <p aria-live="polite">
+        {message ||
+          t(
+            '只分享日期和进度，任务内容仅自己可见。',
+            'Only the date and progress are shared. Your plans stay private.',
+          )}
+      </p>
       <div className="phone-options">
         <button className="light" disabled={!file} onClick={() => file && download(file, file.name)}>
           <Download size={17} />
-          保存图片
+          {t('保存图片', 'Save image')}
         </button>
         <button className="primary" disabled={!file && !message} onClick={share}>
           {!file && !message ? (
-            '正在生成…'
+            t('正在生成…', 'Creating…')
           ) : native ? (
             <>
               <Share size={17} />
-              分享图片
+              {t('分享图片', 'Share image')}
             </>
           ) : (
             <>
               <Copy size={17} />
-              复制进度
+              {t('复制进度', 'Copy progress')}
             </>
           )}
         </button>

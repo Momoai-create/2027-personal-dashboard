@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { useState } from 'react';
 import {
   ChevronRight,
@@ -19,7 +20,7 @@ import { EntryForm, PriorityForm, HabitForm } from './Entries';
 import { DataSettings, Wardrobe } from './Settings';
 import { Year, Reset, LetterForm } from './Review';
 import { Goals, Content, GoalForm, PostForm, StepForm } from './Projects';
-import { Health, Money, TransactionForm } from './Life';
+import { Health, Money, TransactionForm, categoryName } from './Life';
 import VisionBoard, { VisionForm } from './Vision';
 import Journey, { WinForm } from './Journey';
 import Calendar, { MorePlans } from './Calendar';
@@ -46,44 +47,64 @@ function Guide() {
   return (
     <div className="stack guide">
       <section>
-        <h3>每天怎样登顶？</h3>
+        <h3>{t('每天怎样登顶？', 'How do I reach the summit?')}</h3>
         <p>
-          在「今天」设好头等大事、待办、习惯或运动。每完成一项，登山角色就会往山顶走一段。做完当天的全部计划就能登顶。日程和提醒不计入登顶进度。
+          {t(
+            '在「今天」设好头等大事、待办、习惯或运动。每完成一项，登山角色就会往山顶走一段。做完当天的全部计划就能登顶。日程和提醒不计入登顶进度。',
+            'Set a priority, add to-dos, or schedule habits and workouts on Today. Each check-in moves your hiker up the trail. Complete them all to reach the summit. Events and reminders don’t count toward the climb.',
+          )}
         </p>
       </section>
       <section>
-        <h3>积分从哪里来？</h3>
+        <h3>{t('积分从哪里来？', 'How do I earn points?')}</h3>
         <p>
-          打卡、完成目标、发布内容和月度回顾都会获得积分。取消完成会扣回相应积分。连续天数根据每天的实际打卡更新。
+          {t(
+            '打卡、完成目标、发布内容和月度回顾都会获得积分。取消完成会扣回相应积分。连续天数根据每天的实际打卡更新。',
+            'Earn points for check-ins, reaching goals, publishing posts and completing monthly reviews. Undoing a check-in removes its points. Your daily check-ins determine your streak.',
+          )}
         </p>
         <button className="link" onClick={() => go('journey')}>
-          查看旅程
+          {t('查看旅程', 'View journey')}
           <ChevronRight size={15} />
         </button>
       </section>
       <section>
-        <h3>怎么换季或换装？</h3>
+        <h3>{t('怎么换季或换装？', 'How do I change the season or outfit?')}</h3>
         <p>
           {portrait
-            ? '点右上角的「…」，可以选季节和光线。选「自动」后，季节随手帐日期变化，光线跟着当地时间变。点山上的人物可切换角色和服装。'
-            : '四季默认跟随手帐日期。点选季节可以固定风景，点山上的人物可切换角色和服装。右上角的太阳和月亮能切换光线。'}
+            ? t(
+                '点右上角的「…」，可以选季节和光线。选「自动」后，季节随手帐日期变化，光线跟着当地时间变。点山上的人物可切换角色和服装。',
+                'Tap the three dots in the top right to choose a season and lighting. In Auto mode, the season follows the selected date and the light follows local time. Tap your hiker to change characters or outfits.',
+              )
+            : t(
+                '四季默认跟随手帐日期。点选季节可以固定风景，点山上的人物可切换角色和服装。右上角的太阳和月亮能切换光线。',
+                'The season follows the selected date. Pick a season to keep it in place. Click your hiker to change characters or outfits. Use the sun and moon buttons in the top right to change the light.',
+              )}
         </p>
-        <button className="link" onClick={() => open('换装', <Wardrobe />)}>
-          打开衣柜
+        <button className="link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+          {t('打开衣柜', 'Open wardrobe')}
           <ChevronRight size={15} />
         </button>
       </section>
       <section>
-        <h3>怎样找到一条记录？</h3>
+        <h3>{t('怎样找到一条记录？', 'How do I find an entry?')}</h3>
         <p>
-          点搜索图标，输入名称、备注或日期。电脑上也能按住 ⌘ 或控制键，再按 K 打开搜索。日历支持按类型筛选。
+          {t(
+            '点搜索图标，输入名称、备注或日期。电脑上也能按住 ⌘ 或控制键，再按 K 打开搜索。日历支持按类型筛选。',
+            'Use Search to look up a title, note or date. On a computer, press ⌘K or Ctrl+K to open search. You can also filter the calendar by type.',
+          )}
         </p>
       </section>
       <section>
-        <h3>在哪儿备份？</h3>
-        <p>点保存状态或打开设置，可以导出包含照片的手帐。换设备前，建议留一份备份。</p>
-        <button className="link" onClick={() => open('数据与备份', <DataSettings />)}>
-          数据与备份
+        <h3>{t('在哪儿备份？', 'How do I back up my data?')}</h3>
+        <p>
+          {t(
+            '点保存状态或打开设置，可以导出包含照片的手帐。换设备前，建议留一份备份。',
+            'Open the save status or Settings to export your dashboard, including photos. Back up before switching devices.',
+          )}
+        </p>
+        <button className="link" onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}>
+          {t('数据与备份', 'Data & backups')}
           <ChevronRight size={15} />
         </button>
       </section>
@@ -105,62 +126,98 @@ export function Assistant() {
       .replace('月', '-')
       .replace('日', '')
       .replace(/-(\d)(?=-|$)/g, '-0$1');
-    if (isDate(normalized)) add(text, '打开日历 · ' + pretty(normalized), () => go('calendar', normalized));
-    for (const p of navItems) add(pages[p][0], '手帐页面', () => go(p));
+    if (isDate(normalized))
+      add(text, t('打开日历 · ', 'Open calendar · ') + pretty(normalized), () => go('calendar', normalized));
+    for (const p of navItems) add(pages[p][0], t('手帐页面', 'Dashboard pages'), () => go(p));
     for (const e of j.entries) {
       const day = due(e, date) ? date : e.date;
       add(
         e.title,
         kinds[e.kind] + ' · ' + pretty(day),
-        () => open('编辑' + kinds[e.kind], <EntryForm source={e} day={day} />),
+        () => open(t('编辑', 'Edit ') + kinds[e.kind], <EntryForm source={e} day={day} />),
         e.note + e.date,
       );
     }
     for (const [day, p] of Object.entries(j.priorities))
-      add(p.title, '头等大事 · ' + pretty(day), () => open('编辑头等大事', <PriorityForm day={day} />), day);
+      add(
+        p.title,
+        t('头等大事 · ', 'Priority · ') + pretty(day),
+        () => open(t('编辑头等大事', 'Edit priority'), <PriorityForm day={day} />),
+        day,
+      );
     for (const h of j.habits)
-      add(h.title, '习惯 · ' + pretty(h.start) + ' 开始', () =>
-        open('编辑习惯', <HabitForm habit={h} day={activeHabit(h, date) ? date : h.start} />),
+      add(h.title, t(`习惯 · ${pretty(h.start)} 开始`, `Habit · Starts ${pretty(h.start)}`), () =>
+        open(
+          t('编辑习惯', 'Edit habit'),
+          <HabitForm habit={h} day={activeHabit(h, date) ? date : h.start} />,
+        ),
       );
     for (const g of j.goals) {
-      add(g.title, '目标 · ' + pretty(g.due), () => open('编辑目标', <GoalForm goal={g} />), g.note + g.due);
+      add(
+        g.title,
+        t('目标 · ', 'Goal · ') + pretty(g.due),
+        () => open(t('编辑目标', 'Edit goal'), <GoalForm goal={g} />),
+        g.note + g.due,
+      );
       for (const s of g.steps)
         add(
           s.title || g.title,
-          '目标进度 · ' + pretty(s.date),
-          () => open('编辑进度', <StepForm goal={g} step={s} />),
+          t('目标进度 · ', 'Goal progress · ') + pretty(s.date),
+          () => open(t('编辑进度', 'Edit progress'), <StepForm goal={g} step={s} />),
           s.date,
         );
     }
     for (const p of j.posts)
       add(
         p.title,
-        '创作 · ' + stages[p.status] + (p.channel ? ' · ' + p.channel : ''),
-        () => open('编辑内容', <PostForm post={p} />, true),
+        t('创作 · ', 'Content · ') + stages[p.status] + (p.channel ? ' · ' + p.channel : ''),
+        () => open(t('编辑内容', 'Edit post'), <PostForm post={p} />, true),
         p.note + p.date,
       );
-    for (const t of j.money)
+    for (const transaction of j.money)
       add(
-        t.category + ' ' + money(t.amount) + (t.note ? ' · ' + t.note : ''),
-        '收支 · ' + pretty(t.date),
-        () => open('编辑账目', <TransactionForm day={t.date} record={t} />),
-        t.date,
+        categoryName(transaction.category) +
+          ' ' +
+          money(transaction.amount) +
+          (transaction.note ? ' · ' + transaction.note : ''),
+        t('收支 · ', 'Money · ') + pretty(transaction.date),
+        () =>
+          open(
+            t('编辑账目', 'Edit transaction'),
+            <TransactionForm day={transaction.date} record={transaction} />,
+          ),
+        transaction.date,
       );
     for (const [day, v] of Object.entries(j.health))
-      if (v.note) add(v.note, '健康 · ' + pretty(day), () => go('health', day), day);
+      if (v.note) add(v.note, t('健康 · ', 'Health · ') + pretty(day), () => go('health', day), day);
     for (const [m, r] of Object.entries(j.reviews))
       add(
-        monthName(m) + ' 回顾',
-        r.finished ? '已完成' : '草稿',
+        monthName(m) + t(' 回顾', ' review'),
+        r.finished ? t('已完成', 'Done') : t('草稿', 'Draft'),
         () => go('reset', m + '-01'),
         r.best + r.change + r.next + m,
       );
-    for (const [y, t] of Object.entries(j.letters))
-      add(y + ' 年的信', '年度', () => open('给自己的一封信', <LetterForm year={+y} />, true), t);
+    for (const [y, letter] of Object.entries(j.letters))
+      add(
+        t(`${y} 年的信`, `Letter for ${y}`),
+        t('年度', 'Year'),
+        () => open(t('给自己的一封信', 'Letter to myself'), <LetterForm year={+y} />, true),
+        letter,
+      );
     for (const w of j.wins)
-      add(w.title, '旅程 · ' + pretty(w.date), () => open('编辑记录', <WinForm win={w} />), w.date);
+      add(
+        w.title,
+        t('旅程 · ', 'Journey · ') + pretty(w.date),
+        () => open(t('编辑记录', 'Edit entry'), <WinForm win={w} />),
+        w.date,
+      );
     for (const v of j.visions)
-      add(v.title, '愿景板', () => open('编辑愿景', <VisionForm vision={v} />, true), v.note);
+      add(
+        v.title,
+        t('愿景板', 'Vision'),
+        () => open(t('编辑愿景', 'Edit vision'), <VisionForm vision={v} />, true),
+        v.note,
+      );
   }
   const { done, n } = daily(j, now);
   return (
@@ -170,8 +227,8 @@ export function Assistant() {
         <input
           type="search"
           data-first
-          aria-label="搜索手帐记录"
-          placeholder="搜索名称、备注、日期或页面"
+          aria-label={t('搜索手帐记录', 'Search entries')}
+          placeholder={t('搜索名称、备注、日期或页面', 'Search titles, notes, dates or pages')}
           value={text}
           maxLength={180}
           onChange={(e) => set(e.target.value)}
@@ -181,8 +238,11 @@ export function Assistant() {
         <>
           <p className="hint">
             {hits.length
-              ? '找到 ' + hits.length + ' 条结果' + (hits.length > 80 ? '，显示前 80 条。' : '')
-              : '没有找到这条记录。'}
+              ? t(
+                  `找到 ${hits.length} 条结果${hits.length > 80 ? '，显示前 80 条。' : ''}`,
+                  `${hits.length} ${hits.length === 1 ? 'result' : 'results'}${hits.length > 80 ? ', showing the first 80.' : ''}`,
+                )
+              : t('没有找到这条记录。', 'No matching entries.')}
           </p>
           <div className="list search-results">
             {hits.slice(0, 80).map((v, i) => (
@@ -197,10 +257,15 @@ export function Assistant() {
           </div>
           <button
             className="primary"
-            onClick={() => open('添加待办', <EntryForm kind="task" day={date} initialTitle={text.trim()} />)}
+            onClick={() =>
+              open(
+                t('添加待办', 'Add a to-do'),
+                <EntryForm kind="task" day={date} initialTitle={text.trim()} />,
+              )
+            }
           >
             <Plus size={16} />
-            把这句话记为待办
+            {t('把这句话记为待办', 'Add this as a to-do')}
           </button>
         </>
       ) : (
@@ -208,47 +273,64 @@ export function Assistant() {
           <button className="list-link" onClick={() => go('today', now)}>
             <span>
               <CalendarCheck className="inline-icon" size={18} />
-              {n ? '今天完成了 ' + done + ' / ' + n + ' 项' : '今天还没有计划'}
+              {n
+                ? t(`今天完成了 ${done} / ${n} 项`, `${done} of ${n} done today`)
+                : t('今天还没有计划', 'No plans for today')}
             </span>
             <ChevronRight size={17} />
           </button>
           <div className="pair add-menu">
-            <button className="light" onClick={() => open('添加安排', <EntryForm day={date} />)}>
+            <button
+              className="light"
+              onClick={() => open(t('添加安排', 'Add a plan'), <EntryForm day={date} />)}
+            >
               <CalendarPlus size={17} />
-              添加安排
+              {t('添加安排', 'Add a plan')}
             </button>
-            <button className="light" onClick={() => open('记一笔', <TransactionForm day={date} />)}>
+            <button
+              className="light"
+              onClick={() => open(t('记一笔', 'Log transaction'), <TransactionForm day={date} />)}
+            >
               <Wallet size={17} />
-              记一笔
+              {t('记一笔', 'Log transaction')}
             </button>
-            <button className="light" onClick={() => open('添加内容', <PostForm />, true)}>
+            <button className="light" onClick={() => open(t('添加内容', 'Add post'), <PostForm />, true)}>
               <Lightbulb size={17} />
-              记下灵感
+              {t('记下灵感', 'Save idea')}
             </button>
-            <button className="light" onClick={() => open('添加到 ' + short(date), <MorePlans day={date} />)}>
+            <button
+              className="light"
+              onClick={() => open(t('添加到 ', 'Add to ') + short(date), <MorePlans day={date} />)}
+            >
               <Plus size={17} />
-              更多记录
+              {t('更多记录', 'More options')}
             </button>
           </div>
           <div className="list">
-            <button className="list-link" onClick={() => open('换装', <Wardrobe />)}>
+            <button className="list-link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
               <span>
                 <Shirt size={17} className="inline-icon" />
-                角色换装
+                {t('角色换装', 'Hiker & outfit')}
               </span>
               <ChevronRight size={17} />
             </button>
-            <button className="list-link" onClick={() => open('数据与备份', <DataSettings />)}>
+            <button
+              className="list-link"
+              onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}
+            >
               <span>
                 <HardDriveDownload size={17} className="inline-icon" />
-                数据与备份
+                {t('数据与备份', 'Data & backups')}
               </span>
               <ChevronRight size={17} />
             </button>
-            <button className="list-link" onClick={() => open('四季手帐怎么用', <Guide />)}>
+            <button
+              className="list-link"
+              onClick={() => open(t('四季手帐怎么用', 'Using your dashboard'), <Guide />)}
+            >
               <span>
                 <BookOpen size={17} className="inline-icon" />
-                使用说明
+                {t('使用说明', 'How to use')}
               </span>
               <ChevronRight size={17} />
             </button>

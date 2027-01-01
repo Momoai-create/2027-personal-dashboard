@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useState } from 'react';
 import {
   ArrowDownLeft,
@@ -46,6 +47,26 @@ const categories = {
   expense: ['餐饮', '交通', '居家', '购物', '学习', '旅行', '娱乐', '医疗', '人情', '其他'],
   income: ['工资', '副业', '理财', '礼金', '其他'],
 };
+// Keep preset keys stable across languages so changing the UI never splits a budget category.
+const categoryLabels = new Map(
+  Object.entries({
+    餐饮: 'Food',
+    交通: 'Transport',
+    居家: 'Home',
+    购物: 'Shopping',
+    学习: 'Education',
+    旅行: 'Travel',
+    娱乐: 'Entertainment',
+    医疗: 'Healthcare',
+    人情: 'Gifts',
+    其他: 'Other',
+    工资: 'Salary',
+    副业: 'Side income',
+    理财: 'Investments',
+    礼金: 'Gifts received',
+  }),
+);
+export const categoryName = (key: string) => (en ? (categoryLabels.get(key) ?? key) : key);
 const cents = (value: string) => Math.round(Number(value) * 100);
 const amountProps = {
   type: 'number',
@@ -68,7 +89,7 @@ export function TransactionForm({
   const [amount, setAmount] = useState(record ? (record.amount / 100).toFixed(2) : '');
   const [type, setType] = useState(record?.type || kind),
     [date, setDate] = useState(record?.date || day);
-  const [category, setCategory] = useState(record?.category || categories[type][0]),
+  const [category, setCategory] = useState(categoryName(record?.category || categories[type][0])),
     [note, setNote] = useState(record?.note || '');
   const common = Array.from(
     new Set([
@@ -91,11 +112,19 @@ export function TransactionForm({
                 id: record?.id || id(),
                 date,
                 type,
-                category: category.trim(),
+                category:
+                  record && type === record.type && categoryName(record.category) === category.trim()
+                    ? record.category
+                    : (categories[type].find((key) => categoryName(key) === category.trim()) ??
+                      category.trim()),
                 note: note.trim(),
                 amount: cents(amount),
               }),
-            record ? '账目已更新' : '已记下这笔' + (type === 'expense' ? '支出' : '收入'),
+            record
+              ? t('账目已更新', 'Transaction updated')
+              : type === 'expense'
+                ? t('已记下这笔支出', 'Expense added')
+                : t('已记下这笔收入', 'Income added'),
             true,
           )
         )
@@ -103,24 +132,24 @@ export function TransactionForm({
       })}
     >
       <div className="segment">
-        {(['expense', 'income'] as const).map((t) => (
+        {(['expense', 'income'] as const).map((option) => (
           <button
-            key={t}
+            key={option}
             type="button"
-            aria-pressed={type === t}
+            aria-pressed={type === option}
             onClick={() => {
-              if (t !== type) {
-                setType(t);
-                setCategory(categories[t][0]);
+              if (option !== type) {
+                setType(option);
+                setCategory(categoryName(categories[option][0]));
               }
             }}
           >
-            {t === 'expense' ? '支出' : '收入'}
+            {option === 'expense' ? t('支出', 'Expense') : t('收入', 'Income')}
           </button>
         ))}
       </div>
       <div className="pair">
-        <Field title="金额（元）">
+        <Field title={t('金额（元）', 'Amount (CNY)')}>
           <input
             {...amountProps}
             data-first
@@ -129,14 +158,14 @@ export function TransactionForm({
             placeholder="0.00"
           />
         </Field>
-        <Field title="日期">
+        <Field title={t('日期', 'Date')}>
           <DateInput date={date} change={setDate} />
         </Field>
       </div>
       <div className="stack small-gap">
-        <Field title="分类">
+        <Field title={t('分类', 'Category')}>
           <input
-            placeholder="选择或输入分类"
+            placeholder={t('选择或输入分类', 'Choose or enter a category')}
             value={category}
             required
             maxLength={32}
@@ -149,24 +178,24 @@ export function TransactionForm({
               type="button"
               className="chip"
               key={c}
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
+              aria-pressed={category === categoryName(c)}
+              onClick={() => setCategory(categoryName(c))}
             >
-              {c}
+              {categoryName(c)}
             </button>
           ))}
         </div>
       </div>
-      <Field title="备注" sub="选填">
+      <Field title={t('备注', 'Note')} sub={t('选填', 'Optional')}>
         <input
           maxLength={180}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="给这笔钱写个备注"
+          placeholder={t('给这笔钱写个备注', 'What was this for?')}
         />
       </Field>
       <SaveRow
-        text={record ? '保存' : '记账'}
+        text={record ? t('保存', 'Save') : t('记账', 'Add transaction')}
         disabled={!category.trim()}
         onRemove={
           record
@@ -175,7 +204,7 @@ export function TransactionForm({
                   (j) => {
                     j.money = j.money.filter((t) => t.id !== record.id);
                   },
-                  '已删除这笔账目',
+                  t('已删除这笔账目', 'Transaction deleted'),
                   true,
                 );
                 close();
@@ -199,14 +228,14 @@ function BudgetForm({ month }: { month: string }) {
             (j) => {
               j.budgets[month] = cents(value);
             },
-            '预算已保存',
+            t('预算已保存', 'Budget saved'),
             true,
           )
         )
           close();
       })}
     >
-      <Field title={monthName(month) + '支出预算（元）'}>
+      <Field title={monthName(month) + t('支出预算（元）', ' budget (CNY)')}>
         <input
           data-first
           {...amountProps}
@@ -223,7 +252,7 @@ function BudgetForm({ month }: { month: string }) {
                   (j) => {
                     delete j.budgets[month];
                   },
-                  '预算已移除',
+                  t('预算已移除', 'Budget removed'),
                   true,
                 );
                 close();
@@ -241,14 +270,14 @@ export function TransactionLine({ record: r }: { record: Transaction }) {
   return (
     <button
       className={'transaction list-link ' + r.type}
-      onClick={() => open('编辑账目', <TransactionForm day={r.date} record={r} />)}
+      onClick={() => open(t('编辑账目', 'Edit transaction'), <TransactionForm day={r.date} record={r} />)}
     >
       <span className="row">
         <span className="flow">
           <Icon size={19} />
         </span>
         <span>
-          {r.category}
+          {categoryName(r.category)}
           <small>
             {short(r.date)}
             {r.note ? ' · ' + r.note : ''}
@@ -265,18 +294,21 @@ export function TransactionLine({ record: r }: { record: Transaction }) {
 function exportRecords(month: string, list: Transaction[]) {
   const cell = (v: string) => '"' + (/^[\s]*[=+@\-\t\r]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"';
   const csv = [
-    '日期,类型,分类,金额（元）,备注',
+    t('日期,类型,分类,金额（元）,备注', 'Date,Type,Category,Amount (CNY),Note'),
     ...list.map((r) =>
       [
         r.date,
-        r.type === 'expense' ? '支出' : '收入',
-        cell(r.category),
+        r.type === 'expense' ? t('支出', 'Expense') : t('收入', 'Income'),
+        cell(categoryName(r.category)),
         (r.amount / 100).toFixed(2),
         cell(r.note),
       ].join(','),
     ),
   ].join('\r\n');
-  download(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }), month + '-收支明细.csv');
+  download(
+    new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }),
+    month + t('-收支明细.csv', '-transactions.csv'),
+  );
 }
 export function Money() {
   const { journal, date, setDate, now, open } = usePlan();
@@ -285,16 +317,18 @@ export function Money() {
   const [filter, set] = useState('all'),
     [cat, category] = useState('');
   const shown = list.filter((r) => (filter === 'all' || r.type === filter) && (!cat || r.category === cat));
-  const editBudget = () => open('每月预算', <BudgetForm month={m} />);
+  const editBudget = () => open(t('每月预算', 'Monthly budget'), <BudgetForm month={m} />);
   const setMonth = (next: string) => {
     setDate(now.startsWith(next) ? now : next + '-01');
     category('');
   };
   return (
     <>
-      <Heading sub="记下钱花在哪儿，看看这个月还剩多少。">
-        <Add primary onClick={() => open('记一笔', <TransactionForm day={date} />)}>
-          记一笔
+      <Heading
+        sub={t('记下钱花在哪儿，看看这个月还剩多少。', 'Track spending and see what’s left this month.')}
+      >
+        <Add primary onClick={() => open(t('记一笔', 'Add transaction'), <TransactionForm day={date} />)}>
+          {t('记一笔', 'Add transaction')}
         </Add>
       </Heading>
       <div className="stack">
@@ -303,24 +337,28 @@ export function Money() {
             <MonthMover value={m} set={setMonth} />
             {m !== now.slice(0, 7) && (
               <button className="chip" onClick={() => setMonth(now.slice(0, 7))}>
-                本月
+                {t('本月', 'This month')}
               </button>
             )}
           </div>
           <div className="money-summary">
             <div>
-              <p>结余</p>
+              <p>{t('结余', 'Balance')}</p>
               <strong>{money(balance)}</strong>
             </div>
-            <button onClick={() => open('记一笔收入', <TransactionForm kind="income" day={date} />)}>
+            <button
+              onClick={() =>
+                open(t('记一笔收入', 'Add income'), <TransactionForm kind="income" day={date} />)
+              }
+            >
               <span>
-                收入 <Plus size={14} />
+                {t('收入', 'Income')} <Plus size={14} />
               </span>
               <b>{money(income)}</b>
             </button>
-            <button onClick={() => open('记一笔支出', <TransactionForm day={date} />)}>
+            <button onClick={() => open(t('记一笔支出', 'Add expense'), <TransactionForm day={date} />)}>
               <span>
-                支出 <Plus size={14} />
+                {t('支出', 'Expenses')} <Plus size={14} />
               </span>
               <b>{money(expense)}</b>
             </button>
@@ -328,36 +366,49 @@ export function Money() {
         </Card>
         <div className="duo">
           <Card cls="stack">
-            <Caption title="本月预算">
+            <Caption title={t('本月预算', 'Budget')}>
               <button className="link" onClick={editBudget}>
                 <Pencil size={15} />
-                {budget ? '修改' : '设置预算'}
+                {budget ? t('修改', 'Edit') : t('设置预算', 'Set budget')}
               </button>
             </Caption>
             {budget ? (
               <div className="stack">
                 <div>
-                  <p className="sub">{expense <= budget ? '还能花' : '超出预算'}</p>
+                  <p className="sub">
+                    {expense <= budget ? t('还能花', 'Left to spend') : t('超出预算', 'Over budget')}
+                  </p>
                   <strong className={'total' + (expense > budget ? ' error' : '')}>
                     {money(Math.abs(budget - expense))}
                   </strong>
                 </div>
-                <Bars value={(expense / budget) * 100} label="已用预算" />
+                <Bars value={(expense / budget) * 100} label={t('已用预算', 'Budget used')} />
                 <div className="row between hint">
-                  <span>花了 {number((expense / budget) * 100)}%</span>
-                  <span>预算 {money(budget)}</span>
+                  <span>
+                    {t('花了', 'Spent')} {number((expense / budget) * 100)}%
+                  </span>
+                  <span>
+                    {t('预算', 'Budget')} {money(budget)}
+                  </span>
                 </div>
               </div>
             ) : (
-              <Empty icon={Wallet}>设置支出上限，随时了解剩余预算。</Empty>
+              <Empty icon={Wallet}>
+                {t('设置支出上限，随时了解剩余预算。', 'Set a spending limit to see how much you have left.')}
+              </Empty>
             )}
           </Card>
           <Card cls="stack">
-            <Caption title="支出去向">
-              <span className="hint">按分类查看</span>
+            <Caption title={t('支出去向', 'Spending')}>
+              <span className="hint">{t('按分类查看', 'By category')}</span>
             </Caption>
             {!groupsSorted.length ? (
-              <Empty icon={Coins}>记下第一笔支出后，这里会按分类汇总。</Empty>
+              <Empty icon={Coins}>
+                {t(
+                  '记下第一笔支出后，这里会按分类汇总。',
+                  'Log an expense to see your spending by category.',
+                )}
+              </Empty>
             ) : (
               <div className="stack small-gap">
                 {groupsSorted.map(([c, n]) => (
@@ -371,12 +422,12 @@ export function Money() {
                     }}
                   >
                     <span className="row between">
-                      <b>{c}</b>
+                      <b>{categoryName(c)}</b>
                       <span>
                         {money(n)} · {Math.round((n / expense) * 100)}%
                       </span>
                     </span>
-                    <Bars value={(n / expense) * 100} label={c} />
+                    <Bars value={(n / expense) * 100} label={categoryName(c)} />
                   </button>
                 ))}
               </div>
@@ -384,18 +435,18 @@ export function Money() {
           </Card>
         </div>
         <Card>
-          <Caption title="收支明细">
+          <Caption title={t('收支明细', 'Transactions')}>
             <button className="link" disabled={!shown.length} onClick={() => exportRecords(m, shown)}>
               <Download size={16} />
-              导出明细
+              {t('导出明细', 'Export CSV')}
             </button>
           </Caption>
           <div className="row between wrap filter-row">
             <div className="segment">
               {[
-                ['all', '全部'],
-                ['expense', '支出'],
-                ['income', '收入'],
+                ['all', t('全部', 'All')],
+                ['expense', t('支出', 'Expenses')],
+                ['income', t('收入', 'Income')],
               ].map(([v, k]) => (
                 <button
                   key={v}
@@ -411,17 +462,19 @@ export function Money() {
             </div>
             {cat ? (
               <button className="chip" onClick={() => category('')}>
-                {cat} ×
+                {categoryName(cat)} ×
               </button>
             ) : (
-              <small>{shown.length} 笔</small>
+              <small>
+                {en ? `${shown.length} ${shown.length === 1 ? 'entry' : 'entries'}` : `${shown.length} 笔`}
+              </small>
             )}
           </div>
           <div className="list">
             {shown.length ? (
               shown.map((r) => <TransactionLine key={r.id} record={r} />)
             ) : (
-              <p className="empty">没有符合条件的账目。</p>
+              <p className="empty">{t('没有符合条件的账目。', 'No matching transactions.')}</p>
             )}
           </div>
         </Card>
@@ -431,30 +484,36 @@ export function Money() {
 }
 
 const feelings = [
-  ['低落', Frown],
-  ['烦闷', Annoyed],
-  ['平静', Meh],
-  ['愉快', Smile],
-  ['很开心', Laugh],
+  [t('低落', 'Low'), Frown],
+  [t('烦闷', 'Upset'), Annoyed],
+  [t('平静', 'Calm'), Meh],
+  [t('愉快', 'Good'), Smile],
+  [t('很开心', 'Great'), Laugh],
 ] as const;
 const measures = [
-  ['sleep', '睡眠', '小时', Moon, 24, 0.1],
-  ['steps', '步数', '步', Footprints, 200000, 1],
-  ['weight', '体重', '公斤', Scale, 600, 0.01],
+  ['sleep', t('睡眠', 'Sleep'), t('小时', 'hr'), Moon, 24, 0.1],
+  ['steps', t('步数', 'Steps'), t('步', 'steps'), Footprints, 200000, 1],
+  ['weight', t('体重', 'Weight'), t('公斤', 'kg'), Scale, 600, 0.01],
 ] as const;
 function HealthForm({ day }: { day: string }) {
   const { journal, edit, close, confirm } = usePlan();
   const [v, set] = useState<Measurement>(journal.health[day] || defaultHealth());
   const [target, change] = useState(String(journal.prefs.waterGoal));
   const remove = () =>
-    confirm('清除当天记录', '当天的饮水、心情、身体数据和随笔会一起删除。运动安排会保留。', () =>
-      edit(
-        (j) => {
-          delete j.health[day];
-        },
-        '当天记录已清除',
-        true,
+    confirm(
+      t('清除当天记录', 'Clear this day?'),
+      t(
+        '当天的饮水、心情、身体数据和随笔会一起删除。运动安排会保留。',
+        'This deletes water, mood, measurements and notes for this day. Your workouts will stay.',
       ),
+      () =>
+        edit(
+          (j) => {
+            delete j.health[day];
+          },
+          t('当天记录已清除', 'Health log cleared'),
+          true,
+        ),
     );
   return (
     <form
@@ -466,7 +525,7 @@ function HealthForm({ day }: { day: string }) {
               j.health[day] = v;
               j.prefs.waterGoal = Number(target);
             },
-            '健康记录已保存',
+            t('健康记录已保存', 'Health log saved'),
             true,
           )
         )
@@ -474,7 +533,7 @@ function HealthForm({ day }: { day: string }) {
       })}
     >
       <div className="pair">
-        <Field title="喝了几杯水">
+        <Field title={t('喝了几杯水', 'Glasses of water')}>
           <input
             type="number"
             min="0"
@@ -485,7 +544,7 @@ function HealthForm({ day }: { day: string }) {
             onChange={(e) => set({ ...v, water: +e.target.value })}
           />
         </Field>
-        <Field title="每天的目标（杯）">
+        <Field title={t('每天的目标（杯）', 'Daily goal (glasses)')}>
           <input
             type="number"
             min="1"
@@ -499,7 +558,7 @@ function HealthForm({ day }: { day: string }) {
       </div>
       <div className="trio">
         {measures.map(([key, label, unit, , max, step]) => (
-          <Field key={key} title={label} sub={unit}>
+          <Field key={key} title={label} sub={en && key === 'steps' ? undefined : unit}>
             <input
               aria-label={label}
               type="number"
@@ -507,17 +566,17 @@ function HealthForm({ day }: { day: string }) {
               max={max}
               step={step}
               inputMode={step === 1 ? 'numeric' : 'decimal'}
-              placeholder="未填"
+              placeholder={t('未填', '—')}
               value={v[key] ?? ''}
               onChange={(e) => set({ ...v, [key]: e.target.value === '' ? null : +e.target.value })}
             />
           </Field>
         ))}
       </div>
-      <Field title="写给今天的自己">
+      <Field title={t('写给今天的自己', 'A note to yourself')}>
         <textarea
           rows={4}
-          placeholder="记下今天的感受"
+          placeholder={t('记下今天的感受', 'How are you feeling today?')}
           value={v.note}
           onChange={(e) => set({ ...v, note: e.target.value })}
           maxLength={1200}
@@ -534,17 +593,17 @@ function WeekGraph() {
   const ceiling = Math.max(metric === 'water' ? journal.prefs.waterGoal : 1, ...data.map((i) => i.n ?? 0));
   return (
     <Card>
-      <Caption title="最近七天">
+      <Caption title={t('最近七天', 'Last 7 days')}>
         <select
           className="inline-select"
-          aria-label="趋势项目"
+          aria-label={t('趋势项目', 'Health metric')}
           value={metric}
           onChange={(e) => choose(e.target.value as typeof metric)}
         >
-          <option value="water">饮水（杯）</option>
+          <option value="water">{t('饮水（杯）', 'Water')}</option>
           {measures.map(([key, label, unit]) => (
             <option value={key} key={key}>
-              {label}（{unit}）
+              {en ? (key === 'steps' ? label : `${label} (${unit})`) : `${label}（${unit}）`}
             </option>
           ))}
         </select>
@@ -555,14 +614,15 @@ function WeekGraph() {
             key={d}
             onClick={() => setDate(d)}
             aria-pressed={date === d}
-            aria-label={short(d) + (n === null ? ' 未记录' : ' ' + number(n))}
+            aria-label={short(d) + (n === null ? t(' 未记录', ' not logged') : ' ' + number(n))}
           >
             <span className="stick">
               <b>{n === null ? '—' : number(n)}</b>
               <i style={{ height: (n === null ? 0 : Math.max(n ? 4 : 0, (n / ceiling) * 100)) + '%' }} />
             </span>
             <span>
-              周{dayNames[weekDay(d)]}
+              {!en && '周'}
+              {dayNames[weekDay(d)]}
               <small>{short(d)}</small>
             </span>
           </button>
@@ -572,6 +632,7 @@ function WeekGraph() {
   );
 }
 
+const glasses = (n: number) => (en ? `${n} ${n === 1 ? 'glass' : 'glasses'}` : `${n} 杯`);
 export function Health() {
   const { journal, date, open, edit } = usePlan();
   const m = journal.health[date] || defaultHealth(),
@@ -582,21 +643,21 @@ export function Health() {
     });
   const workouts = daily(journal, date).entries.filter((e) => e.kind === 'workout');
   const minutes = workouts.filter((e) => e.done.includes(date)).reduce((n, e) => n + e.minutes, 0);
-  const details = () => open('记录身体状态 · ' + short(date), <HealthForm day={date} />);
-  const workout = () => open('添加运动', <EntryForm day={date} kind="workout" />);
+  const details = () => open(t('记录身体状态 · ', 'Health log · ') + short(date), <HealthForm day={date} />);
+  const workout = () => open(t('添加运动', 'Add workout'), <EntryForm day={date} kind="workout" />);
   return (
     <>
-      <Heading sub="身体感觉如何？给自己留两分钟。">
+      <Heading sub={t('身体感觉如何？给自己留两分钟。', 'Take a moment to check in with your body.')}>
         <button className="primary" onClick={details}>
           <NotebookPen size={17} />
-          记录状态
+          {t('记录状态', 'Log health')}
         </button>
       </Heading>
       <div className="stack health-page">
         <Card cls="body-log">
           <div className="row between wrap">
             <DayNav />
-            <IconButton title="编辑身体状态" onClick={details} icon={Pencil} />
+            <IconButton title={t('编辑身体状态', 'Edit health log')} onClick={details} icon={Pencil} />
           </div>
           <div className="trio">
             {measures.map(([key, label, unit, Icon]) => (
@@ -606,7 +667,8 @@ export function Health() {
                   {label}
                 </span>
                 <span>
-                  <b>{m[key] === null ? '—' : number(m[key])}</b> <small>{unit}</small>
+                  <b>{m[key] === null ? '—' : number(m[key])}</b>{' '}
+                  {(!en || key !== 'steps') && <small>{unit}</small>}
                 </span>
               </button>
             ))}
@@ -615,9 +677,9 @@ export function Health() {
         </Card>
         <div className="duo">
           <Card cls="stack water">
-            <Caption title="喝水">
+            <Caption title={t('喝水', 'Water')}>
               <button className="link" onClick={details}>
-                目标 {goal} 杯 <Pencil size={14} />
+                {en ? `Goal ${glasses(goal)}` : `目标 ${goal} 杯`} <Pencil size={14} />
               </button>
             </Caption>
             <div className="row between">
@@ -625,16 +687,16 @@ export function Health() {
                 icon={Minus}
                 onClick={() => change({ water: m.water - 1 })}
                 disabled={m.water === 0}
-                title="少一杯"
+                title={t('少一杯', 'Remove one glass')}
               />
               <span>
-                <b className="total">{m.water}</b> / {goal} 杯
+                <b className="total">{m.water}</b> / {glasses(goal)}
               </span>
               <IconButton
                 icon={Plus}
                 onClick={() => change({ water: m.water + 1 })}
                 disabled={m.water >= 80}
-                title="喝了一杯"
+                title={t('喝了一杯', 'Add one glass')}
               />
             </div>
             {goal <= 12 ? (
@@ -642,8 +704,8 @@ export function Health() {
                 {enumerate(goal, 1).map((i) => (
                   <button
                     key={i}
-                    title={'设为 ' + i + ' 杯'}
-                    aria-label={'设为 ' + i + ' 杯'}
+                    title={t('设为 ', 'Set to ') + glasses(i)}
+                    aria-label={t('设为 ', 'Set to ') + glasses(i)}
                     aria-pressed={m.water >= i}
                     onClick={() => change({ water: m.water === i ? i - 1 : i })}
                   >
@@ -656,9 +718,9 @@ export function Health() {
             )}
           </Card>
           <Card cls="stack mood-card">
-            <Caption title="心情">
+            <Caption title={t('心情', 'Mood')}>
               <button className="link" onClick={details}>
-                写点感受 <Pencil size={14} />
+                {t('写点感受', 'Write a note')} <Pencil size={14} />
               </button>
             </Caption>
             <div className="moods">
@@ -676,14 +738,16 @@ export function Health() {
           </Card>
         </div>
         <Card>
-          <Caption title="运动">
-            <Add onClick={workout}>添加运动</Add>
+          <Caption title={t('运动', 'Workouts')}>
+            <Add onClick={workout}>{t('添加运动', 'Add workout')}</Add>
           </Caption>
           {!workouts.length ? (
-            <Empty icon={Dumbbell}>还没安排运动，散步也算。</Empty>
+            <Empty icon={Dumbbell}>
+              {t('还没安排运动，散步也算。', 'No workouts planned yet. A walk counts, too.')}
+            </Empty>
           ) : (
             <>
-              <p className="sub">已运动 {minutes} 分钟</p>
+              <p className="sub">{en ? `${minutes} min completed` : `已运动 ${minutes} 分钟`}</p>
               <div className="list">
                 {workouts.map((e) => (
                   <EntryLine key={e.id} entry={e} day={date} />

@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useState } from 'react';
 import { Repeat2, Pencil } from 'lucide-react';
 import { addDay, id, short, pretty } from './dates';
@@ -43,16 +44,23 @@ export function EntryForm({
   const isRecurring = !!source && source.repeat !== 'none';
   const willRepeat = value.repeat !== 'none';
   function save() {
-    if (!value.title.trim()) return error('请先写下内容。');
+    if (!value.title.trim()) return error(t('请先写下内容。', 'Enter a title first.'));
     if (
       value.repeat === 'workdays' &&
       value.until &&
       [0, 6].includes(new Date(value.date + 'T12:00:00').getDay()) &&
       value.until < addDay(value.date, new Date(value.date + 'T12:00:00').getDay() === 6 ? 2 : 1)
     )
-      return error('这段日期里没有工作日，请调整开始或结束日期。');
-    if (willRepeat && value.until && value.until < value.date) return error('结束日期不能早于开始日期。');
-    if (value.kind === 'reminder' && !value.time) return error('请选一个提醒时间。');
+      return error(
+        t(
+          '这段日期里没有工作日，请调整开始或结束日期。',
+          'Choose a date range that includes at least one weekday.',
+        ),
+      );
+    if (willRepeat && value.until && value.until < value.date)
+      return error(t('结束日期不能早于开始日期。', 'The end date must be on or after the start date.'));
+    if (value.kind === 'reminder' && !value.time)
+      return error(t('请选一个提醒时间。', 'Choose a reminder time.'));
     const next = {
       ...value,
       title: value.title.trim(),
@@ -80,28 +88,40 @@ export function EntryForm({
             }
             replaceById(j.entries, next);
           },
-          kinds[next.kind] + '已保存',
+          kinds[next.kind] + t('已保存', ' saved'),
           true,
         )
       )
         close();
     };
     if (isSeries && source && (next.done.length < source.done.length || !willRepeat))
-      return confirm('更新整组安排', '新的重复规则会移除不再适用的打卡记录。', apply, '确认更新');
+      return confirm(
+        t('更新整组安排', 'Update series'),
+        t(
+          '新的重复规则会移除不再适用的打卡记录。',
+          'This will remove check-ins that no longer match the new schedule.',
+        ),
+        apply,
+        t('确认更新', 'Update series'),
+      );
     apply();
   }
   const remove = () => {
     if (!source) return;
-    if (isRecurring) open('删除重复安排', <DeleteRepeat entry={source} day={day} />);
+    if (isRecurring)
+      open(t('删除重复安排', 'Delete recurring item'), <DeleteRepeat entry={source} day={day} />);
     else
-      confirm('删除' + kinds[source.kind], '确定删除「' + source.title + '」吗？', () =>
-        edit(
-          (j) => {
-            j.entries = j.entries.filter((e) => e.id !== source.id);
-          },
-          '已删除',
-          true,
-        ),
+      confirm(
+        t('删除', 'Delete ') + kinds[source.kind],
+        t('确定删除「' + source.title + '」吗？', `Delete “${source.title}”?`),
+        () =>
+          edit(
+            (j) => {
+              j.entries = j.entries.filter((e) => e.id !== source.id);
+            },
+            t('已删除', 'Deleted'),
+            true,
+          ),
       );
   };
   return (
@@ -118,32 +138,39 @@ export function EntryForm({
           </button>
         ))}
       </div>
-      <Field title={kinds[value.kind] + '名称'}>
+      <Field title={kinds[value.kind] + t('名称', ' title')}>
         <input
           data-first
           required
           maxLength={180}
-          placeholder={value.kind === 'workout' ? '比如，傍晚慢跑' : '写下要做的事'}
+          placeholder={
+            value.kind === 'workout'
+              ? t('比如，傍晚慢跑', 'Evening run')
+              : t('写下要做的事', 'What do you have planned?')
+          }
           value={value.title}
           onChange={(e) => change({ title: e.target.value })}
         />
       </Field>
       <div className="pair">
-        <Field title={willRepeat ? '开始日期' : '日期'}>
+        <Field title={willRepeat ? t('开始日期', 'Start date') : t('日期', 'Date')}>
           <DateInput date={value.date} change={(date) => change({ date })} />
         </Field>
-        <Field title="时间" sub={value.kind === 'reminder' ? '页面打开时提醒' : '可选'}>
+        <Field
+          title={t('时间', 'Time')}
+          sub={value.kind === 'reminder' ? t('页面打开时提醒', 'While app is open') : t('可选', 'Optional')}
+        >
           <input
             type="time"
             required={value.kind === 'reminder'}
-            aria-label="时间"
+            aria-label={t('时间', 'Time')}
             value={value.time}
             onChange={(e) => change({ time: e.target.value })}
           />
         </Field>
       </div>
       {value.kind === 'workout' && (
-        <Field title="运动时长（分钟）">
+        <Field title={t('运动时长（分钟）', 'Duration (minutes)')}>
           <input
             type="number"
             min={1}
@@ -156,22 +183,22 @@ export function EntryForm({
       )}
       {!single && (
         <div className={willRepeat ? 'pair' : ''}>
-          <Field title="重复">
+          <Field title={t('重复', 'Repeat')}>
             <select
               value={value.repeat}
               onChange={(e) => change({ repeat: e.target.value as Entry['repeat'] })}
             >
-              {Object.entries(repeats).map(([k, t]) => (
+              {Object.entries(repeats).map(([k, label]) => (
                 <option key={k} value={k}>
-                  {t}
+                  {label}
                 </option>
               ))}
             </select>
           </Field>
           {willRepeat && (
-            <Field title="结束日期" sub="可留空">
+            <Field title={t('结束日期', 'End date')} sub={t('可留空', 'Optional')}>
               <DateInput
-                label="结束日期"
+                label={t('结束日期', 'End date')}
                 date={value.until}
                 change={(until) => change({ until })}
                 optional
@@ -182,36 +209,48 @@ export function EntryForm({
         </div>
       )}
       {value.repeat === 'workdays' && [0, 6].includes(new Date(value.date + 'T12:00:00').getDay()) && (
-        <p className="hint">选的日期是周末，将从下一个周一开始。</p>
+        <p className="hint">
+          {t(
+            '选的日期是周末，将从下一个周一开始。',
+            'That’s a weekend. Your first date will be next Monday.',
+          )}
+        </p>
       )}
       {isRecurring && single && (
         <p className="hint">
-          这里只改这一天。
+          {t('这里只改这一天。', 'Changes apply to this date only. ')}
           <button
             type="button"
             className="link"
-            onClick={() => open('编辑重复安排', <EntryForm source={source} day={day} />)}
+            onClick={() => open(t('编辑重复安排', 'Edit series'), <EntryForm source={source} day={day} />)}
           >
-            编辑整组
+            {t('编辑整组', 'Edit series')}
           </button>
         </p>
       )}
       {isRecurring && !single && (
         <p className="hint">
-          这里的修改适用于整组安排。只想改这一天？
+          {t('这里的修改适用于整组安排。只想改这一天？', 'Changes apply to the whole series. ')}
           <button
             type="button"
             className="link"
-            onClick={() => open('只改这一天', <EntryForm source={source} day={day} single />)}
+            onClick={() =>
+              open(t('只改这一天', 'Edit this date only'), <EntryForm source={source} day={day} single />)
+            }
           >
-            单独编辑
+            {t('单独编辑', 'Edit just this date')}
           </button>
         </p>
       )}
       {value.repeat === 'monthly' && Number(value.date.slice(-2)) >= 29 && (
-        <p className="hint">如果当月没有这一天，会安排在当月最后一天。</p>
+        <p className="hint">
+          {t(
+            '如果当月没有这一天，会安排在当月最后一天。',
+            'In shorter months, this will fall on the last day of the month.',
+          )}
+        </p>
       )}
-      <Field title="备注" sub="可选">
+      <Field title={t('备注', 'Notes')} sub={t('可选', 'Optional')}>
         <textarea
           rows={2}
           maxLength={24000}
@@ -222,14 +261,23 @@ export function EntryForm({
       {(!willRepeat || !isRecurring) && (
         <label className="checkline">
           <input type="checkbox" checked={done} onChange={(e) => check(e.target.checked)} />
-          标记为已完成{willRepeat ? '（首次）' : ''}
+          {t('标记为已完成', 'Mark as done')}
+          {willRepeat ? t('（首次）', ' (first occurrence)') : ''}
         </label>
       )}
       {value.kind === 'reminder' && (
-        <p className="hint">到点会在手帐内提醒。可在设置中开启浏览器通知，关闭页面后不发送。</p>
+        <p className="hint">
+          {t(
+            '到点会在手帐内提醒。可在设置中开启浏览器通知，关闭页面后不发送。',
+            'You’ll get reminders here while the dashboard is open. You can also enable browser notifications in Settings. Closing the page stops both.',
+          )}
+        </p>
       )}
       {err && <p className="error">{err}</p>}
-      <SaveRow onRemove={source ? remove : undefined} text={source ? '保存修改' : '添加'} />
+      <SaveRow
+        onRemove={source ? remove : undefined}
+        text={source ? t('保存修改', 'Save changes') : t('添加', 'Add')}
+      />
     </form>
   );
 }
@@ -249,12 +297,20 @@ function DeleteRepeat({ entry, day }: { entry: Entry; day: string }) {
             item.done = item.done.filter((d) => d < day);
           } else j.entries = j.entries.filter((e) => e.id !== entry.id);
         },
-        '安排已更新',
+        t('安排已更新', 'Schedule updated'),
         true,
       );
       close();
     };
-    if (mode === 'all') confirm('删除整组安排', '包括以往的记录，确定删除「' + entry.title + '」吗？', apply);
+    if (mode === 'all')
+      confirm(
+        t('删除整组安排', 'Delete entire series'),
+        t(
+          '包括以往的记录，确定删除「' + entry.title + '」吗？',
+          `Delete “${entry.title}” and all its past check-ins?`,
+        ),
+        apply,
+      );
     else apply();
   }
   return (
@@ -263,13 +319,13 @@ function DeleteRepeat({ entry, day }: { entry: Entry; day: string }) {
         {pretty(day)} · {entry.title}
       </p>
       <button className="light" onClick={() => remove('one')}>
-        只删除这一天
+        {t('只删除这一天', 'Delete this date only')}
       </button>
       <button className="light" onClick={() => remove('after')}>
-        删除这天及之后的安排
+        {t('删除这天及之后的安排', 'Delete this and future dates')}
       </button>
       <button className="text-danger" onClick={() => remove('all')}>
-        删除整组安排
+        {t('删除整组安排', 'Delete entire series')}
       </button>
     </div>
   );
@@ -286,11 +342,16 @@ export function EntryLine({
   const { open, edit } = usePlan(),
     checked = e.done.includes(day),
     Icon = kindIcon[e.kind];
-  const detail = [showDate ? short(day) : '', e.time, e.kind === 'workout' ? e.minutes + ' 分钟' : '', e.note]
+  const detail = [
+    showDate ? short(day) : '',
+    e.time,
+    e.kind === 'workout' ? e.minutes + t(' 分钟', ' min') : '',
+    e.note,
+  ]
     .filter(Boolean)
     .join(' · ');
   const show = () =>
-    open('编辑' + kinds[e.kind], <EntryForm source={e} day={day} single={e.repeat !== 'none'} />);
+    open(t('编辑', 'Edit ') + kinds[e.kind], <EntryForm source={e} day={day} single={e.repeat !== 'none'} />);
   return (
     <div className={'item' + (checked ? ' checked' : '')}>
       <CheckButton
@@ -303,7 +364,7 @@ export function EntryLine({
           })
         }
       />
-      <button className="item-info" onClick={show} aria-label={'编辑' + e.title}>
+      <button className="item-info" onClick={show} aria-label={t('编辑', 'Edit ') + e.title}>
         <span>
           {e.kind !== 'task' && <Icon size={16} className="inline-icon" />}
           {e.title}
@@ -313,13 +374,13 @@ export function EntryLine({
       </button>
       {e.repeat !== 'none' && (
         <IconButton
-          title="编辑重复安排"
+          title={t('编辑重复安排', 'Edit series')}
           icon={Repeat2}
           size={16}
-          onClick={() => open('编辑重复安排', <EntryForm source={e} day={day} />)}
+          onClick={() => open(t('编辑重复安排', 'Edit series'), <EntryForm source={e} day={day} />)}
         />
       )}
-      <IconButton title={'修改' + e.title} icon={Pencil} size={16} onClick={show} />
+      <IconButton title={t('修改', 'Update ') + e.title} icon={Pencil} size={16} onClick={show} />
     </div>
   );
 }
@@ -331,9 +392,9 @@ export function HabitForm({ habit, day }: { habit?: Habit; day: string }) {
     [end, setEnd] = useState(habit?.end || '');
   const [err, setErr] = useState('');
   function save() {
-    if (!name.trim()) return setErr('给习惯取个名字。');
-    if (!week.length) return setErr('至少选一天。');
-    if (end && from > end) return setErr('请检查起止日期。');
+    if (!name.trim()) return setErr(t('给习惯取个名字。', 'Name your habit.'));
+    if (!week.length) return setErr(t('至少选一天。', 'Choose at least one day.'));
+    if (end && from > end) return setErr(t('请检查起止日期。', 'Check the start and end dates.'));
     if (
       edit(
         (j) =>
@@ -346,7 +407,7 @@ export function HabitForm({ habit, day }: { habit?: Habit; day: string }) {
             done: habit?.done || [],
             skipped: habit?.skipped || [],
           }),
-        habit ? '习惯已更新' : '已添加习惯',
+        habit ? t('习惯已更新', 'Habit updated') : t('已添加习惯', 'Habit added'),
         true,
       )
     )
@@ -355,39 +416,42 @@ export function HabitForm({ habit, day }: { habit?: Habit; day: string }) {
   function remove() {
     if (habit)
       confirm(
-        '删除习惯',
-        '「' + habit.title + '」和所有打卡记录将被删除。想保留过往记录，可以改用结束日期。',
+        t('删除习惯', 'Delete habit'),
+        t(
+          '「' + habit.title + '」和所有打卡记录将被删除。想保留过往记录，可以改用结束日期。',
+          `This deletes “${habit.title}” and all its check-ins. To keep your history, set an end date instead.`,
+        ),
         () =>
           edit(
             (j) => {
               j.habits = j.habits.filter((h) => h.id !== habit.id);
             },
-            '已删除习惯',
+            t('已删除习惯', 'Habit deleted'),
             true,
           ),
       );
   }
   return (
     <form className="stack form" onSubmit={stop(save)}>
-      <Field title="习惯名称">
+      <Field title={t('习惯名称', 'Habit name')}>
         <input
           data-first
           value={name}
           required
           maxLength={80}
           onChange={(e) => setName(e.target.value)}
-          placeholder="例如，早起写 10 分钟"
+          placeholder={t('例如，早起写 10 分钟', 'Write for 10 minutes each morning')}
         />
       </Field>
       <div>
         <div className="row between">
-          <b>每周哪几天</b>
+          <b>{t('每周哪几天', 'Repeat')}</b>
           <div className="row">
             <button className="link" type="button" onClick={() => setWeek(allWeek)}>
-              每天
+              {t('每天', 'Daily')}
             </button>
             <button className="link" type="button" onClick={() => setWeek([1, 2, 3, 4, 5])}>
-              周一至周五
+              {t('周一至周五', 'Weekdays')}
             </button>
           </div>
         </div>
@@ -395,21 +459,22 @@ export function HabitForm({ habit, day }: { habit?: Habit; day: string }) {
           {allWeek.map((w) => (
             <button
               type="button"
+              aria-label={en ? dayNames[w] : undefined}
               aria-pressed={week.includes(w)}
               key={w}
               onClick={() => setWeek(week.includes(w) ? week.filter((x) => x !== w) : [...week, w])}
             >
-              {dayNames[w]}
+              {en ? dayNames[w].slice(0, 1) : dayNames[w]}
             </button>
           ))}
         </div>
       </div>
       <div className="pair">
-        <Field title="开始日期">
-          <DateInput label="开始日期" date={from} change={setFrom} />
+        <Field title={t('开始日期', 'Start date')}>
+          <DateInput label={t('开始日期', 'Start date')} date={from} change={setFrom} />
         </Field>
-        <Field title="结束日期" sub="可留空">
-          <DateInput label="结束日期" date={end} change={setEnd} optional min={from} />
+        <Field title={t('结束日期', 'End date')} sub={t('可留空', 'Optional')}>
+          <DateInput label={t('结束日期', 'End date')} date={end} change={setEnd} optional min={from} />
         </Field>
       </div>
       {habit && (
@@ -424,24 +489,27 @@ export function HabitForm({ habit, day }: { habit?: Habit; day: string }) {
                   toggle(h.skipped, day);
                   h.done = h.done.filter((d) => d !== day);
                 },
-                '已更新这一天的习惯',
+                t('已更新这一天的习惯', 'Habit updated for this date'),
                 true,
               );
               close();
             }}
           >
-            {habit.skipped.includes(day) ? '恢复' : '跳过'}
+            {habit.skipped.includes(day) ? t('恢复', 'Restore ') : t('跳过', 'Skip ')}
             {short(day)}
           </button>
           {(!habit.end || habit.end > day) && day >= from && (
             <button type="button" className="chip" onClick={() => setEnd(day)}>
-              这天之后结束
+              {t('这天之后结束', 'End after this date')}
             </button>
           )}
         </div>
       )}
       {err && <p className="error">{err}</p>}
-      <SaveRow onRemove={habit ? remove : undefined} text={habit ? '保存修改' : '添加习惯'} />
+      <SaveRow
+        onRemove={habit ? remove : undefined}
+        text={habit ? t('保存修改', 'Save changes') : t('添加习惯', 'Add habit')}
+      />
     </form>
   );
 }
@@ -452,17 +520,24 @@ export function HabitManager({ day }: { day: string }) {
       <div className="list">
         {journal.habits.map((h, i) => (
           <div key={h.id} className="item">
-            <button className="item-info" onClick={() => open('编辑习惯', <HabitForm day={day} habit={h} />)}>
+            <button
+              className="item-info"
+              onClick={() => open(t('编辑习惯', 'Edit habit'), <HabitForm day={day} habit={h} />)}
+            >
               <span>{h.title}</span>
               <small>
                 {habitFrequency(h)} ·{' '}
                 {h.end && h.end < day
-                  ? '已结束'
+                  ? t('已结束', 'Ended')
                   : h.start > day
-                    ? short(h.start) + '开始'
+                    ? en
+                      ? `Starts ${short(h.start)}`
+                      : short(h.start) + '开始'
                     : h.skipped.includes(day)
-                      ? '这天已跳过'
-                      : '已打卡 ' + h.done.length + ' 次'}
+                      ? t('这天已跳过', 'Skipped on this date')
+                      : en
+                        ? `${h.done.length} ${h.done.length === 1 ? 'check-in' : 'check-ins'}`
+                        : '已打卡 ' + h.done.length + ' 次'}
               </small>
             </button>
             <Reorder
@@ -472,15 +547,15 @@ export function HabitManager({ day }: { day: string }) {
               move={(idx) => edit((j) => move(j.habits, h.id, j.habits[idx].id))}
             />
             <IconButton
-              title={'编辑' + h.title}
+              title={t('编辑', 'Edit ') + h.title}
               icon={Pencil}
-              onClick={() => open('编辑习惯', <HabitForm day={day} habit={h} />)}
+              onClick={() => open(t('编辑习惯', 'Edit habit'), <HabitForm day={day} habit={h} />)}
             />
           </div>
         ))}
       </div>
-      <button className="primary" onClick={() => open('添加习惯', <HabitForm day={day} />)}>
-        添加习惯
+      <button className="primary" onClick={() => open(t('添加习惯', 'Add habit'), <HabitForm day={day} />)}>
+        {t('添加习惯', 'Add habit')}
       </button>
     </div>
   );
@@ -488,7 +563,7 @@ export function HabitManager({ day }: { day: string }) {
 export function HabitLine({ h, day }: { h: Habit; day: string }) {
   const { open, edit } = usePlan(),
     done = h.done.includes(day);
-  const change = () => open('编辑习惯', <HabitForm day={day} habit={h} />);
+  const change = () => open(t('编辑习惯', 'Edit habit'), <HabitForm day={day} habit={h} />);
   return (
     <div className={'item' + (done ? ' checked' : '')}>
       <CheckButton
@@ -500,7 +575,7 @@ export function HabitLine({ h, day }: { h: Habit; day: string }) {
         <span>{h.title}</span>
       </button>
       <small className="habit-freq">{habitFrequency(h)}</small>
-      <IconButton title={'编辑' + h.title} icon={Pencil} size={16} onClick={change} />
+      <IconButton title={t('编辑', 'Edit ') + h.title} icon={Pencil} size={16} onClick={change} />
     </div>
   );
 }
@@ -517,7 +592,7 @@ export function PriorityForm({ day }: { day: string }) {
             (j) => {
               j.priorities[day] = { title: name.trim(), done: !!j.priorities[day]?.done };
             },
-            '头等大事已更新',
+            t('头等大事已更新', 'Priority updated'),
             true,
           )
         )
@@ -536,7 +611,7 @@ export function PriorityForm({ day }: { day: string }) {
                   (j) => {
                     delete j.priorities[day];
                   },
-                  '已移除',
+                  t('已移除', 'Removed'),
                   true,
                 );
                 close();
@@ -550,7 +625,7 @@ export function PriorityForm({ day }: { day: string }) {
 export function PriorityLine({ day }: { day: string }) {
   const { journal, edit, open } = usePlan(),
     priority = journal.priorities[day];
-  const change = () => open('编辑头等大事', <PriorityForm day={day} />);
+  const change = () => open(t('编辑头等大事', 'Edit priority'), <PriorityForm day={day} />);
   if (!priority) return null;
   return (
     <div className={'item priority' + (priority.done ? ' checked' : '')}>
@@ -566,7 +641,7 @@ export function PriorityLine({ day }: { day: string }) {
       <button className="item-info" onClick={change}>
         <span>{priority.title}</span>
       </button>
-      <IconButton title="编辑头等大事" icon={Pencil} onClick={change} size={16} />
+      <IconButton title={t('编辑头等大事', 'Edit priority')} icon={Pencil} onClick={change} size={16} />
     </div>
   );
 }

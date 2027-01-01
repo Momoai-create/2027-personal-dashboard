@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { useState, useEffect, useId, useRef } from 'react';
 import { ChevronRight, ArrowUpRight, Flag, ImagePlus, Pencil, Plus } from 'lucide-react';
 import { Heading, Card, Add, Reorder, Handle, Field, IconButton, SaveRow, Bars, usePlan } from './ui';
@@ -6,7 +7,14 @@ import { type Vision, move, replaceById } from './schema';
 import { quantity } from './logic';
 import { optimizePhoto } from './vault';
 
-const artNames = { peaks: '远山', sea: '去看海', garden: '花园', moon: '月夜', sun: '日出', paper: '一封信' };
+const artNames = {
+  peaks: t('远山', 'Mountains'),
+  sea: t('去看海', 'Seaside'),
+  garden: t('花园', 'Garden'),
+  moon: t('月夜', 'Moonlight'),
+  sun: t('日出', 'Sunrise'),
+  paper: t('一封信', 'Letter'),
+};
 type Art = Vision['art'];
 const arts = Object.keys(artNames) as Art[];
 
@@ -205,9 +213,9 @@ function VisionMedia({
         src ? (
           <img src={src} alt={alt} />
         ) : failed ? (
-          <span>照片暂时无法显示</span>
+          <span>{t('照片暂时无法显示', 'Photo unavailable')}</span>
         ) : (
-          <span>正在打开照片…</span>
+          <span>{t('正在打开照片…', 'Loading photo…')}</span>
         )
       ) : (
         <MiniArt art={art} />
@@ -234,7 +242,7 @@ export function VisionForm({ vision }: { vision?: Vision }) {
       display(await optimizePhoto(file));
       setPhoto('');
     } catch (e) {
-      report(e instanceof Error ? e.message : '无法打开照片');
+      report(e instanceof Error ? e.message : t('无法打开照片', 'Couldn’t open this photo'));
     } finally {
       setBusy(false);
       if (ref.current) ref.current.value = '';
@@ -256,27 +264,33 @@ export function VisionForm({ vision }: { vision?: Vision }) {
               art,
               goal,
             }),
-          vision ? '愿景已更新' : '已放上愿景板',
+          vision ? t('愿景已更新', 'Vision updated') : t('已放上愿景板', 'Added to your vision board'),
           true,
         )
       )
         close();
     } catch (e) {
-      report(e instanceof Error ? e.message : '照片保存失败');
+      report(e instanceof Error ? e.message : t('照片保存失败', 'Couldn’t save this photo'));
     } finally {
       setBusy(false);
     }
   }
   const remove = vision
     ? () =>
-        confirm('删除愿景', '“' + vision.title + '”和这张配图会从愿景板移除。关联的目标不会被删除。', () =>
-          edit(
-            (j) => {
-              j.visions = j.visions.filter((v) => v.id !== vision.id);
-            },
-            '愿景已删除',
-            true,
+        confirm(
+          t('删除愿景', 'Delete vision'),
+          t(
+            `“${vision.title}”和这张配图会从愿景板移除。关联的目标不会被删除。`,
+            `Remove “${vision.title}” and its image from your vision board? Any linked goal will stay in Goals.`,
           ),
+          () =>
+            edit(
+              (j) => {
+                j.visions = j.visions.filter((v) => v.id !== vision.id);
+              },
+              t('愿景已删除', 'Vision deleted'),
+              true,
+            ),
         )
     : undefined;
   return (
@@ -292,7 +306,7 @@ export function VisionForm({ vision }: { vision?: Vision }) {
           <VisionMedia photo={photo} preview={preview} art={art} alt={title} />
           <input
             type="file"
-            aria-label="选择照片"
+            aria-label={t('选择照片', 'Choose photo')}
             hidden
             ref={ref}
             accept="image/*"
@@ -300,7 +314,7 @@ export function VisionForm({ vision }: { vision?: Vision }) {
           />
           <button className="light" type="button" disabled={busy} onClick={() => ref.current?.click()}>
             <ImagePlus size={17} />
-            {photo || preview ? '换张照片' : '用自己的照片'}
+            {photo || preview ? t('换张照片', 'Change photo') : t('用自己的照片', 'Upload photo')}
           </button>
           <div className="art-picker">
             {arts.map((k) => (
@@ -323,28 +337,28 @@ export function VisionForm({ vision }: { vision?: Vision }) {
           </div>
         </div>
         <div className="stack">
-          <Field title="我的愿景">
+          <Field title={t('我的愿景', 'My vision')}>
             <input
               data-first
               value={title}
               required
               maxLength={180}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="比如，去海边住一个月"
+              placeholder={t('比如，去海边住一个月', 'Spend a month by the sea')}
             />
           </Field>
-          <Field title="想对自己说的话" sub="选填">
+          <Field title={t('想对自己说的话', 'Note to myself')} sub={t('选填', 'Optional')}>
             <textarea
               rows={4}
               value={note}
               maxLength={24000}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="那会是怎样的一天？"
+              placeholder={t('那会是怎样的一天？', 'What would a day there look like?')}
             />
           </Field>
-          <Field title="关联目标">
+          <Field title={t('关联目标', 'Link a goal')}>
             <select value={goal} onChange={(e) => setGoal(e.target.value)}>
-              <option value="">不关联</option>
+              <option value="">{t('不关联', 'No linked goal')}</option>
               {journal.goals.map((g) => (
                 <option value={g.id} key={g.id}>
                   {g.title}
@@ -359,7 +373,12 @@ export function VisionForm({ vision }: { vision?: Vision }) {
           {error}
         </p>
       )}
-      <SaveRow text={vision ? '保存' : '添加愿景'} busy={busy} onRemove={remove} disabled={!title.trim()} />
+      <SaveRow
+        text={vision ? t('保存', 'Save') : t('添加愿景', 'Add vision')}
+        busy={busy}
+        onRemove={remove}
+        disabled={!title.trim()}
+      />
     </form>
   );
 }
@@ -382,24 +401,32 @@ function Detail({ card }: { card: Vision }) {
           <ChevronRight size={16} />
         </button>
       )}
-      <button className="primary" onClick={() => open('编辑愿景', <VisionForm vision={card} />, true)}>
+      <button
+        className="primary"
+        onClick={() => open(t('编辑愿景', 'Edit vision'), <VisionForm vision={card} />, true)}
+      >
         <Pencil size={16} />
-        编辑愿景
+        {t('编辑愿景', 'Edit vision')}
       </button>
     </div>
   );
 }
 export default function VisionBoard() {
   const { open, journal, edit, go } = usePlan();
-  const create = () => open('添加愿景', <VisionForm />, true);
+  const create = () => open(t('添加愿景', 'Add vision'), <VisionForm />, true);
   const rearrange = (key: string, to: string) => {
-    if (key && key !== to) edit((j) => move(j.visions, key, to), '顺序已调整', true);
+    if (key && key !== to) edit((j) => move(j.visions, key, to), t('顺序已调整', 'Order updated'), true);
   };
   return (
     <>
-      <Heading sub="把想去的地方、想过的日子，贴在这里。">
+      <Heading
+        sub={t(
+          '把想去的地方、想过的日子，贴在这里。',
+          'Collect images of places to visit and days you’d love to live.',
+        )}
+      >
         <Add primary onClick={create}>
-          添加愿景
+          {t('添加愿景', 'Add vision')}
         </Add>
       </Heading>
       {!journal.visions.length ? (
@@ -411,10 +438,15 @@ export default function VisionBoard() {
               </div>
             ))}
           </div>
-          <h2>你想把哪一幕变成现实？</h2>
-          <p className="sub">选一张照片或插画，写下心愿，再把它和目标连起来。</p>
+          <h2>{t('你想把哪一幕变成现实？', 'What would you love to make happen?')}</h2>
+          <p className="sub">
+            {t(
+              '选一张照片或插画，写下心愿，再把它和目标连起来。',
+              'Choose a photo or illustration, describe your vision and link it to a goal.',
+            )}
+          </p>
           <Add primary onClick={create}>
-            放上第一张图
+            {t('放上第一张图', 'Add your first image')}
           </Add>
         </Card>
       ) : (
@@ -469,10 +501,10 @@ export default function VisionBoard() {
                     )}
                   </div>
                   <IconButton
-                    title={'编辑' + card.title}
+                    title={t('编辑', 'Edit ') + card.title}
                     icon={Pencil}
                     size={16}
-                    onClick={() => open('编辑愿景', <VisionForm vision={card} />, true)}
+                    onClick={() => open(t('编辑愿景', 'Edit vision'), <VisionForm vision={card} />, true)}
                   />
                 </div>
               </article>
@@ -480,7 +512,7 @@ export default function VisionBoard() {
           })}
           <button className="add-vision" onClick={create}>
             <Plus size={26} />
-            添加愿景
+            {t('添加愿景', 'Add vision')}
           </button>
         </div>
       )}

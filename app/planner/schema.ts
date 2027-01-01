@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { z } from 'zod';
 import { isDate } from './dates';
 
@@ -131,7 +132,7 @@ export const journalSchema = z
       data.visions,
     ]) {
       if (new Set(items.map((x) => x.id)).size !== items.length)
-        ctx.addIssue({ code: 'custom', message: '有重复记录' });
+        ctx.addIssue({ code: 'custom', message: t('有重复记录', 'Duplicate records') });
     }
   });
 export type Journal = z.infer<typeof journalSchema>;

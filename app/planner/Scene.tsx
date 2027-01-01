@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { memo, useEffect, useState, useRef, type CSSProperties } from 'react';
 import { type Season, type Period, enumerate } from './dates';
 import type { Avatar } from './schema';
@@ -84,7 +85,10 @@ function Sky({ season, period }: Weather) {
       </g>
       {!night && season !== 'winter' && (
         <g stroke="var(--peak-dark)" opacity=".8" strokeWidth="4" strokeLinecap="round" fill="none">
-          <path d="M1325 506q13-4 21 8q4-10 16-11M1258 470q16-2 21 9q5-13 18-14M1335 449q9 0 14 7q4-10 13-11" />
+          <path
+            transform={en ? 'translate(30 101)' : undefined}
+            d="M1325 506q13-4 21 8q4-10 16-11M1258 470q16-2 21 9q5-13 18-14M1335 449q9 0 14 7q4-10 13-11"
+          />
         </g>
       )}
     </g>
@@ -531,11 +535,14 @@ export function Scene({ season, period, percent, avatar, outfit, motion, wardrob
             } as CSSProperties
           }
           type="button"
-          aria-label={'登山进度 ' + percent + '%，点击换装'}
-          title="更换角色和衣服"
+          aria-label={t(
+            '登山进度 ' + percent + '%，点击换装',
+            'Climb progress ' + percent + '%. Change outfit',
+          )}
+          title={t('更换角色和衣服', 'Change hiker and outfit')}
           onClick={wardrobe}
         >
-          <span className="speech">{atTop ? '登顶！' : Math.round(progress * 100) + '%'}</span>
+          <span className="speech">{atTop ? t('登顶！', 'Summit!') : Math.round(progress * 100) + '%'}</span>
           <Hiker avatar={avatar} season={outfit} celebrate={atTop} />
           {atTop && (
             <span className="burst">

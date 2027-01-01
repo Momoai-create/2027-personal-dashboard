@@ -1,23 +1,31 @@
+import { en, t } from './locale';
 import { addDay, weekDay, endOfMonth, today, id, monthDays } from './dates';
 import type { Journal, Habit, Entry, Kind, Goal, Status } from './schema';
 
-export const kinds: Record<Kind, string> = { event: '日程', reminder: '提醒', task: '待办', workout: '运动' };
+export const kinds: Record<Kind, string> = {
+  event: t('日程', 'Event'),
+  reminder: t('提醒', 'Reminder'),
+  task: t('待办', 'To-do'),
+  workout: t('运动', 'Workout'),
+};
 export const repeats: Record<Entry['repeat'], string> = {
-  none: '不重复',
-  daily: '每天',
-  workdays: '周一至周五',
-  weekly: '每周',
-  monthly: '每月',
-  yearly: '每年',
+  none: t('不重复', 'Never'),
+  daily: t('每天', 'Daily'),
+  workdays: t('周一至周五', 'Weekdays'),
+  weekly: t('每周', 'Weekly'),
+  monthly: t('每月', 'Monthly'),
+  yearly: t('每年', 'Yearly'),
 };
 export const stages: Record<Status, string> = {
-  idea: '灵感',
-  draft: '写作中',
-  ready: '待发布',
-  published: '已发布',
+  idea: t('灵感', 'Idea'),
+  draft: t('写作中', 'In progress'),
+  ready: t('待发布', 'Ready'),
+  published: t('已发布', 'Published'),
 };
 export const stageList = Object.keys(stages) as Status[];
-export const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+export const dayNames = en
+  ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  : ['日', '一', '二', '三', '四', '五', '六'];
 export const allWeek = [1, 2, 3, 4, 5, 6, 0];
 export const prices = {
   habit: 10,
@@ -65,16 +73,16 @@ export const activeHabit = (h: Habit, day: string) =>
   (h.week.includes(weekDay(day)) || h.done.includes(day));
 export const habitFrequency = (h: Habit) =>
   h.week.length === 7
-    ? '每天'
+    ? t('每天', 'Daily')
     : h.week.length === 5 && [1, 2, 3, 4, 5].every((i) => h.week.includes(i))
-      ? '周一至周五'
+      ? t('周一至周五', 'Weekdays')
       : h.week.length === 2 && h.week.includes(0) && h.week.includes(6)
-        ? '周末'
-        : '周' +
+        ? t('周末', 'Weekends')
+        : t('周', '') +
           allWeek
             .filter((v) => h.week.includes(v))
             .map((v) => dayNames[v])
-            .join('、');
+            .join(t('、', ', '));
 export function daily(data: Journal, day: string) {
   const priority = data.priorities[day],
     habits = data.habits.filter((h) => activeHabit(h, day));
@@ -157,18 +165,18 @@ export function overview(data: Journal, now = today()) {
   const reached = data.goals.filter(achieved).length;
   const resets = Object.values(data.reviews).filter((r) => r.finished).length;
   const markers: [string, number, number][] = [
-    ['第一次打卡', checks, 1],
-    ['连续 3 天', longest, 3],
-    ['坚持一整周', longest, 7],
-    ['第一次登顶', summits, 1],
-    ['登顶 10 次', summits, 10],
-    ['打卡 100 次', checks, 100],
-    ['达成首个目标', reached, 1],
-    ['首次月度回顾', resets, 1],
-    ['积累 1,000 分', points, 1000],
-    ['连续 30 天', longest, 30],
-    ['登顶 50 次', summits, 50],
-    ['连续 100 天', longest, 100],
+    [t('第一次打卡', 'First check-in'), checks, 1],
+    [t('连续 3 天', '3-day streak'), longest, 3],
+    [t('坚持一整周', '7-day streak'), longest, 7],
+    [t('第一次登顶', 'First summit'), summits, 1],
+    [t('登顶 10 次', '10 summits'), summits, 10],
+    [t('打卡 100 次', '100 check-ins'), checks, 100],
+    [t('达成首个目标', 'First goal reached'), reached, 1],
+    [t('首次月度回顾', 'First monthly review'), resets, 1],
+    [t('积累 1,000 分', '1,000 points'), points, 1000],
+    [t('连续 30 天', '30-day streak'), longest, 30],
+    [t('登顶 50 次', '50 summits'), summits, 50],
+    [t('连续 100 天', '100-day streak'), longest, 100],
   ];
   return {
     days,

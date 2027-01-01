@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import {
   createContext,
   useContext,
@@ -42,16 +43,16 @@ import { type Vault, type VaultState } from './vault';
 import { addMonth, pretty, monthName, MAX_DAY, MIN_DAY, today, type Season, type Period } from './dates';
 
 export const pages = {
-  today: ['今天', Sun],
-  journey: ['旅程', Mountain],
-  goals: ['目标', Flag],
-  content: ['创作', Clapperboard],
-  money: ['收支', Wallet],
-  health: ['健康', HeartPulse],
-  reset: ['月度回顾', NotebookTabs],
-  calendar: ['日历', CalendarDays],
-  year: ['年度', LayoutGrid],
-  vision: ['愿景板', ImageIcon],
+  today: [t('今天', 'Today'), Sun],
+  journey: [t('旅程', 'Journey'), Mountain],
+  goals: [t('目标', 'Goals'), Flag],
+  content: [t('创作', 'Content'), Clapperboard],
+  money: [t('收支', 'Money'), Wallet],
+  health: [t('健康', 'Health'), HeartPulse],
+  reset: [t('月度回顾', 'Review'), NotebookTabs],
+  calendar: [t('日历', 'Calendar'), CalendarDays],
+  year: [t('年度', 'Year'), LayoutGrid],
+  vision: [t('愿景板', 'Vision'), ImageIcon],
 } as const;
 export type Page = keyof typeof pages;
 export const navItems = Object.keys(pages) as Page[];
@@ -127,7 +128,7 @@ export function Dialog({ sheet, close }: { sheet: Sheet; close: Action }) {
       <div className="sheet">
         <header className="row between">
           <h2 id="sheet-heading">{sheet.title}</h2>
-          <IconButton title="关闭" icon={X} onClick={close} />
+          <IconButton title={t('关闭', 'Close')} icon={X} onClick={close} />
         </header>
         <div className="sheet-body">{sheet.body}</div>
       </div>
@@ -141,7 +142,7 @@ export function Confirm({ message, action, verb }: { message: string; action: Ac
       <p className="copy">{message}</p>
       <div className="row end">
         <button className="light" onClick={close}>
-          取消
+          {t('取消', 'Cancel')}
         </button>
         <button
           className="danger"
@@ -210,7 +211,7 @@ export function CheckButton({ title, done, onClick }: { title: string; done: boo
       aria-checked={done}
       className="checker"
       aria-label={title}
-      title={done ? '取消完成' : '标为完成'}
+      title={done ? t('取消完成', 'Mark incomplete') : t('标为完成', 'Mark complete')}
       onClick={onClick}
     >
       <span>{done && <Check size={15} strokeWidth={2.7} />}</span>
@@ -228,15 +229,15 @@ export function EntryButtons({
 }) {
   return (
     <div className="row tight tools">
-      <IconButton icon={Pencil} title={'编辑' + label} onClick={onEdit} size={16} />
-      <IconButton icon={Trash2} title={'删除' + label} onClick={onRemove} size={16} />
+      <IconButton icon={Pencil} title={t('编辑', 'Edit ') + label} onClick={onEdit} size={16} />
+      <IconButton icon={Trash2} title={t('删除', 'Delete ') + label} onClick={onRemove} size={16} />
     </div>
   );
 }
 export function SaveRow({
-  text = '保存',
+  text = t('保存', 'Save'),
   onRemove,
-  deleting = '删除',
+  deleting = t('删除', 'Delete'),
   extra,
   busy = false,
   disabled = false,
@@ -260,7 +261,7 @@ export function SaveRow({
       {extra}
       <div className="row end push">
         <button type="button" className="light" onClick={close}>
-          取消
+          {t('取消', 'Cancel')}
         </button>
         <button type="submit" className="primary" disabled={busy || disabled}>
           {busy ? <LoaderCircle className="spin" size={19} /> : text}
@@ -283,7 +284,7 @@ export function Field({ children, title, sub }: { children: ReactNode; title: st
 export function DateInput({
   date,
   change,
-  label = '日期',
+  label = t('日期', 'Date'),
   min = MIN_DAY,
   max = MAX_DAY,
   optional = false,
@@ -325,26 +326,44 @@ export function Card({ children, cls = '', id }: { children: ReactNode; cls?: st
 export function StatStrip() {
   const { stats, go, open, page } = usePlan();
   const compact = stats.streak >= 100 || stats.points >= 10000 || stats.level >= 100;
-  const handle = () => (page === 'journey' ? open('旅程记录', <PointDetails />) : go('journey'));
+  const handle = () =>
+    page === 'journey' ? open(t('旅程记录', 'Points history'), <PointDetails />) : go('journey');
   return (
     <button
       type="button"
-      aria-label={
-        '连续 ' + stats.streak + ' 天，' + stats.points + ' 积分，等级 ' + stats.level + '。查看旅程'
-      }
+      aria-label={t(
+        `连续 ${stats.streak} 天，${stats.points} 积分，等级 ${stats.level}。查看旅程`,
+        `${stats.streak}-day streak, ${stats.points} points, level ${stats.level}. View journey`,
+      )}
       className={'stat-strip' + (compact ? ' crowded' : '')}
       onClick={handle}
     >
       <span className="glass">
         <Flame size={17} fill="#f8a642" color="#de6f37" strokeWidth={1.4} />
-        <i className="streak-text">连续</i>
-        <b>{stats.streak}</b> 天
+        {en ? (
+          <>
+            <b>{stats.streak}</b> {compact ? 'days' : 'day streak'}
+          </>
+        ) : (
+          <>
+            <i className="streak-text">连续</i>
+            <b>{stats.streak}</b> 天
+          </>
+        )}
       </span>
       <span className="glass">
-        <b>{stats.points}</b> 积分
+        <b>{stats.points}</b> {t('积分', compact ? 'pts' : 'points')}
       </span>
       <span className="glass">
-        <b>{stats.level}</b> 级
+        {en ? (
+          <>
+            {compact ? 'Lv.' : 'Level'} <b>{stats.level}</b>
+          </>
+        ) : (
+          <>
+            <b>{stats.level}</b> 级
+          </>
+        )}
       </span>
     </button>
   );
@@ -354,20 +373,24 @@ export function PointDetails() {
   const days = Object.entries(stats.days).sort(([a], [b]) => b.localeCompare(a));
   return (
     <div className="stack">
-      <p className="sub">每天的积分随打卡记录一起更新。</p>
+      <p className="sub">
+        {t('每天的积分随打卡记录一起更新。', 'Your points update as you check things off.')}
+      </p>
       {days.length ? (
         days.map(([day, record]) => (
           <button key={day} className="list-link" onClick={() => go('today', day)}>
             <span>
               {pretty(day)}
-              {record.top ? ' · 登顶' : ''}
+              {record.top ? t(' · 登顶', ' · Summit') : ''}
             </span>
-            <b>{record.points} 分</b>
+            <b>
+              {record.points} {t('分', 'pts')}
+            </b>
           </button>
         ))
       ) : (
         <button className="primary" onClick={() => go('today')}>
-          去完成第一项计划
+          {t('去完成第一项计划', 'Get started')}
         </button>
       )}
     </div>
@@ -392,7 +415,7 @@ export function MonthMover({ value, set }: { value: string; set: (m: string) => 
   return (
     <div className="row tight mover">
       <IconButton
-        title="上个月"
+        title={t('上个月', 'Previous month')}
         icon={ChevronLeft}
         onClick={() => set(addMonth(value, -1))}
         disabled={value <= '1900-01'}
@@ -403,7 +426,7 @@ export function MonthMover({ value, set }: { value: string; set: (m: string) => 
           type="month"
           min="1900-01"
           max="2199-12"
-          aria-label="切换月份"
+          aria-label={t('切换月份', 'Choose month')}
           value={value}
           onClick={(e) => {
             try {
@@ -417,7 +440,7 @@ export function MonthMover({ value, set }: { value: string; set: (m: string) => 
         />
       </label>
       <IconButton
-        title="下个月"
+        title={t('下个月', 'Next month')}
         icon={ChevronRight}
         onClick={() => set(addMonth(value, 1))}
         disabled={value >= '2199-12'}
@@ -437,7 +460,7 @@ export function DayChooser() {
         close();
       }}
     >
-      <Field title="选择日期">
+      <Field title={t('选择日期', 'Choose date')}>
         <DateInput date={day} change={set} />
       </Field>
       <SaveRow
@@ -450,10 +473,10 @@ export function DayChooser() {
               close();
             }}
           >
-            回到今天
+            {t('回到今天', 'Back to today')}
           </button>
         }
-        text="查看"
+        text={t('查看', 'View')}
       />
     </form>
   );
@@ -464,7 +487,7 @@ export function Bars({ value, label }: { value: number; label?: string }) {
     <div
       className="bar"
       role="progressbar"
-      aria-label={label || '完成进度'}
+      aria-label={label || t('完成进度', 'Progress')}
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -527,7 +550,7 @@ export function Reorder({
     <div className="row tight reorder">
       <IconButton
         icon={ChevronDown}
-        title={'前移' + label}
+        title={t('前移', 'Move up ') + label}
         onClick={() => move(index - 1)}
         disabled={index === 0}
         cls="flip"
@@ -535,7 +558,7 @@ export function Reorder({
       />
       <IconButton
         icon={ChevronDown}
-        title={'后移' + label}
+        title={t('后移', 'Move down ') + label}
         onClick={() => move(index + 1)}
         disabled={index === size - 1}
         size={16}
@@ -544,7 +567,7 @@ export function Reorder({
   );
 }
 export const Handle = () => (
-  <span className="handle" title="拖动排序">
+  <span className="handle" title={t('拖动排序', 'Drag to reorder')}>
     <GripVertical size={16} />
   </span>
 );

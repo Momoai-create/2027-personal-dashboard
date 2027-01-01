@@ -1,4 +1,5 @@
-'use client';
+import { en, t } from './locale';
+('use client');
 import {
   useEffect,
   useMemo,
@@ -83,9 +84,9 @@ function YearLogo() {
   return (
     <button
       className="year-logo"
-      aria-label={year + ' 年，选择计划年份'}
-      title="选择计划年份"
-      onClick={() => open('选择计划年份', <YearPicker />)}
+      aria-label={t(`${year} 年，选择计划年份`, `${year}, choose planning year`)}
+      title={t('选择计划年份', 'Choose planning year')}
+      onClick={() => open(t('选择计划年份', 'Choose planning year'), <YearPicker />)}
     >
       <svg viewBox="0 0 162 50" aria-hidden="true">
         <path d={d} fill="currentColor" />
@@ -97,7 +98,7 @@ function YearLogo() {
 function Nav({ mobile = false }: { mobile?: boolean }) {
   const { go, page } = usePlan();
   return (
-    <nav className={'nav' + (mobile ? ' popnav' : '')} aria-label="手帐页面">
+    <nav className={'nav' + (mobile ? ' popnav' : '')} aria-label={t('手帐页面', 'Dashboard pages')}>
       {navItems.map((p) => {
         const [title, Icon] = pages[p];
         return (
@@ -125,7 +126,7 @@ function SaveStatus() {
   return (
     <button
       className={'save-state ' + (!ok ? 'caution' : '')}
-      onClick={() => open('数据与备份', <DataSettings />)}
+      onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}
     >
       {!ok && <AlertCircle size={16} />}
       {statusNames[session.status]}
@@ -142,9 +143,9 @@ function NavPanel() {
       </div>
       <div className="row between">
         <SaveStatus />
-        <button className="chip" onClick={() => open('手帐设置', <Settings />)}>
+        <button className="chip" onClick={() => open(t('手帐设置', 'Settings'), <Settings />)}>
           <Settings2 size={17} />
-          设置
+          {t('设置', 'Settings')}
         </button>
       </div>
     </div>
@@ -152,8 +153,8 @@ function NavPanel() {
 }
 function Navigation() {
   const { open, season, page, go, date } = usePlan();
-  const showSettings = () => open('手帐设置', <Settings />);
-  const showAll = () => open('我的手帐', <NavPanel />);
+  const showSettings = () => open(t('手帐设置', 'Settings'), <Settings />);
+  const showAll = () => open(t('我的手帐', 'My dashboard'), <NavPanel />);
   const Glyph = seasonGlyph[season];
   const portrait = usePortrait();
   if (portrait) return <PhoneNavigation status={<SaveStatus />} yearLogo={<YearLogo />} all={showAll} />;
@@ -166,7 +167,7 @@ function Navigation() {
           <SeasonSwitch mini />
           <div className="row between sidefoot">
             <SaveStatus />
-            <IconButton title="手帐设置" icon={Settings2} onClick={showSettings} />
+            <IconButton title={t('手帐设置', 'Settings')} icon={Settings2} onClick={showSettings} />
           </div>
         </div>
       </aside>
@@ -177,30 +178,40 @@ function Navigation() {
             className="mini-season"
             onClick={() =>
               open(
-                '四季与换装',
+                t('四季与换装', 'Seasons & outfits'),
                 <div className="stack">
                   <SeasonSwitch />
-                  <button className="light" onClick={() => open('换装', <Wardrobe />)}>
-                    角色换装
+                  <button className="light" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+                    {t('角色换装', 'Hiker & outfit')}
                   </button>
                   <button className="chip" onClick={showSettings}>
-                    手帐设置
+                    {t('手帐设置', 'Settings')}
                   </button>
                 </div>,
               )
             }
           >
             <Glyph size={16} />
-            {seasonNames[season]}季<ChevronDown size={14} />
+            {seasonNames[season]}
+            {!en && '季'}
+            <ChevronDown size={14} />
           </button>
-          <IconButton title="搜索手帐" icon={Search} onClick={() => open('手帐助手', <Assistant />)} />
-          <IconButton icon={Settings2} title="手帐设置" onClick={showSettings} />
+          <IconButton
+            title={t('搜索手帐', 'Search')}
+            icon={Search}
+            onClick={() => open(t('手帐助手', 'Dashboard assistant'), <Assistant />)}
+          />
+          <IconButton icon={Settings2} title={t('手帐设置', 'Settings')} onClick={showSettings} />
         </div>
       </div>
-      <nav className="mobile-dock" aria-label="快捷导航">
+      <nav className="mobile-dock" aria-label={t('快捷导航', 'Quick navigation')}>
         {(['today', 'journey', 'add', 'calendar', 'menu'] as const).map((n) => {
           const [label, Icon] =
-            n === 'add' ? (['添加', Plus] as const) : n === 'menu' ? (['全部', Menu] as const) : pages[n];
+            n === 'add'
+              ? ([t('添加', 'Add'), Plus] as const)
+              : n === 'menu'
+                ? ([t('全部', 'More'), Menu] as const)
+                : pages[n];
           const active = n === page || (n === 'menu' && !['today', 'journey', 'calendar'].includes(page));
           return (
             <button
@@ -211,7 +222,7 @@ function Navigation() {
                 n === 'menu'
                   ? showAll()
                   : n === 'add'
-                    ? open('添加安排', <EntryForm day={date} kind="task" />)
+                    ? open(t('添加安排', 'Add a plan'), <EntryForm day={date} kind="task" />)
                     : go(n, n === 'today' ? today() : undefined)
               }
             >
@@ -252,12 +263,15 @@ function ReminderWatcher() {
           !delivered.current.has(e.id + now + e.time),
       );
       if (!dueNow.length) return;
-      const text = dueNow.map((s) => s.title).join('、');
+      const text = dueNow.map((s) => s.title).join(t('、', ', '));
       dueNow.forEach((e) => delivered.current.add(e.id + now + e.time));
-      toast('提醒 · ' + text, () => go('today', now), '查看');
+      toast(t('提醒 · ', 'Reminder · ') + text, () => go('today', now), t('查看', 'View'));
       if (journal.prefs.alerts && 'Notification' in window && Notification.permission === 'granted') {
         try {
-          const n = new Notification('四季手帐 · ' + time, { body: text, tag: 'four-seasons-' + now + time });
+          const n = new Notification(t('四季手帐 · ', 'Personal Dashboard · ') + time, {
+            body: text,
+            tag: 'four-seasons-' + now + time,
+          });
           n.onclick = () => {
             window.focus();
             go('today', now);
@@ -297,7 +311,7 @@ export default function Planner() {
   );
   const close = useCallback(() => setSheet(null), []);
   const confirm = useCallback(
-    (title: string, msg: string, act: () => void, verb = '删除') =>
+    (title: string, msg: string, act: () => void, verb: string = t('删除', 'Delete')) =>
       open(title, <Confirm message={msg} action={act} verb={verb} />),
     [open],
   );
@@ -307,8 +321,8 @@ export default function Planner() {
   );
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(null), notice.action ? 6500 : 2350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setNotice(null), notice.action ? 6500 : 2350);
+    return () => clearTimeout(timer);
   }, [notice]);
   useEffect(() => {
     const read = () => {
@@ -379,13 +393,14 @@ export default function Planner() {
   const motion = v.motion && !reduce;
   const { percent } = daily(journal, date);
   useEffect(() => {
-    if (mounted) document.title = pages[page][0] + ' · ' + v.name + ' 的四季手帐';
-  }, [v.name, page, mounted]);
+    if (mounted)
+      document.title = (home ? '' : pages[page][0] + ' · ') + t('2027 个人看板', '2027 Personal Dashboard');
+  }, [home, page, mounted]);
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
       if (v.avatar && !sheet && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        open('手帐助手', <Assistant />);
+        open(t('手帐助手', 'Dashboard assistant'), <Assistant />);
       }
     }
     window.addEventListener('keydown', keydown);
@@ -400,17 +415,22 @@ export default function Planner() {
         if (message) {
           const revert = () => {
             if (vault.snapshot().data !== after) {
-              toast('之后有新修改，已保留最新记录。');
+              toast(
+                t(
+                  '之后有新修改，已保留最新记录。',
+                  'You made changes after this edit. Your latest version is safe.',
+                ),
+              );
               return;
             }
             vault.edit((d) => Object.assign(d, prev));
-            toast('已撤销');
+            toast(t('已撤销', 'Undone'));
           };
-          toast(message, undo ? revert : undefined, '撤销');
+          toast(message, undo ? revert : undefined, t('撤销', 'Undo'));
         }
         return true;
       } catch (e) {
-        toast(e instanceof Error ? e.message : '请检查输入内容');
+        toast(e instanceof Error ? e.message : t('请检查输入内容', 'Check your entries and try again.'));
         return false;
       }
     },
@@ -427,16 +447,16 @@ export default function Planner() {
     return (
       <div className="opening">
         <div className="tiny-range" />
-        <h2>四季手帐</h2>
+        <h2>{t('四季手帐', '2027 Personal Dashboard')}</h2>
         {session.detail ? (
           <>
             <p>{session.detail}</p>
             <button className="primary" onClick={() => location.reload()}>
-              重新打开
+              {t('重新打开', 'Try again')}
             </button>
           </>
         ) : (
-          <p>正在打开手帐…</p>
+          <p>{t('正在打开手帐…', 'Opening dashboard…')}</p>
         )}
       </div>
     );
@@ -479,7 +499,7 @@ export default function Planner() {
             avatar={avatar}
             outfit={outfit}
             motion={motion}
-            wardrobe={() => open('换装', <Wardrobe />)}
+            wardrobe={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}
           />
         )}
         <div className="layout">
@@ -490,9 +510,9 @@ export default function Planner() {
         </div>
         <button
           className="assistant"
-          aria-label="手帐助手"
-          title="手帐助手"
-          onClick={() => open('手帐助手', <Assistant />)}
+          aria-label={t('手帐助手', 'Dashboard assistant')}
+          title={t('手帐助手', 'Dashboard assistant')}
+          onClick={() => open(t('手帐助手', 'Dashboard assistant'), <Assistant />)}
         >
           <MessagesSquare size={22} />
         </button>
@@ -511,11 +531,14 @@ export default function Planner() {
                 {notice.verb}
               </button>
             )}
-            <IconButton icon={X} title="关闭消息" size={15} onClick={() => setNotice(null)} />
+            <IconButton icon={X} title={t('关闭消息', 'Dismiss')} size={15} onClick={() => setNotice(null)} />
           </div>
         )}
         {session.status === 'failed' && (
-          <button className="status-alert" onClick={() => open('数据与备份', <DataSettings />)}>
+          <button
+            className="status-alert"
+            onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}
+          >
             <AlertCircle size={17} />
             {statusNames[session.status]} · {session.detail}
           </button>

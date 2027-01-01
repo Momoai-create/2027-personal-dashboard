@@ -1,0 +1,132 @@
+/* Make room for longer English words while preserving the six-tab phone dock. */
+.avatar-welcome .language-switch {
+  font-size: 0.84rem;
+  gap: 5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 18px;
+  background: #ffffff96;
+  border: 1px solid var(--border);
+}
+html:lang(en) .planner.home .intro .motto em {
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+html:lang(en) .intro .daynav .date-txt {
+  gap: 0.28em;
+}
+html:lang(en) .mini .season-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+html:lang(en) .mini .season-options button {
+  font-size: 0.8rem;
+  min-height: 31px;
+}
+html:lang(en) .season-options:not(.mini *) button {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+  padding: 8px 3px;
+}
+html:lang(en) .card .caption .icon:last-child {
+  flex-shrink: 0;
+}
+html:lang(en) .v-week .cal-records:empty:before {
+  content: 'No plans';
+}
+@media (max-width: 610px) {
+  html:lang(en) .planner.home .intro .daynav .date-txt {
+    font-size: clamp(0.77rem, 3.94vw, 1.08rem);
+    gap: 0.28em;
+  }
+  html:lang(en) .planner.home .intro .daynav {
+    gap: 2px;
+  }
+  html:lang(en) .planner.home .hero .stats .stat-strip span.glass {
+    padding-inline: clamp(8px, 3.3vw, 16px);
+    font-size: clamp(0.76rem, 3.7vw, 1rem);
+    gap: 3px;
+  }
+  html:lang(en) .planner.home .hero .stats .stat-strip.crowded span.glass {
+    padding-inline: 8px;
+    font-size: 0.77rem;
+  }
+  html:lang(en) .agenda-row {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+  html:lang(en) .agenda-row .tag {
+    font-size: 0.7rem;
+  }
+  html:lang(en) .sheet .tabs button {
+    font-size: 0.8rem;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 390px) {
+  html:lang(en) .filters button {
+    font-size: 0.72rem;
+    gap: 2px;
+    padding-inline: 1px;
+  }
+  html:lang(en) .phone-dock button {
+    font-size: clamp(0.64rem, 2.96vw, 0.73rem);
+  }
+}
+/* Only the dialog title receives programmatic initial focus. */
+.avatar-welcome #avatar-heading:focus {
+  outline: none;
+}
+html:lang(en) .calendar-card .cal-controls .segment button {
+  min-width: 0;
+  padding-inline: 5px;
+}
+@media (max-width: 610px) {
+  html:lang(en) .cal-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  html:lang(en) .cal-controls > .row {
+    width: 100%;
+    gap: 1px;
+  }
+  html:lang(en) .cal-controls .date-label {
+    font-size: clamp(0.81rem, 3.9vw, 1rem);
+  }
+  html:lang(en) .cal-controls .icon {
+    width: 27px;
+    flex: 0 0 27px;
+  }
+  html:lang(en) .calendar-card .cal-controls .segment button {
+    font-size: clamp(0.77rem, 3.5vw, 0.9rem);
+    padding-inline: 2px;
+  }
+  html:lang(en) .cal-controls :is(.chip, .light) {
+    padding-inline: 8px;
+    font-size: 0.82rem;
+    gap: 3px;
+  }
+  html:lang(en) .health-page .inline-select {
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 370px) {
+  html:lang(en) .body-log .trio > button span:first-child {
+    gap: 3px;
+    font-size: 0.77rem;
+    white-space: nowrap;
+  }
+  html:lang(en) .body-log .trio > button span:first-child svg {
+    width: 15px;
+  }
+  html:lang(en) .year-head .motto {
+    font-size: 0.81rem;
+    gap: 4px;
+  }
+  html:lang(en) .year-head .motto em {
+    font-size: 0.92rem;
+  }
+}

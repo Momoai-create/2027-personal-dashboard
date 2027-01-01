@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useState } from 'react';
 import { Pencil, Plus, ChevronLeft, ChevronRight, Sunrise, Sun, Sunset, Moon, Settings2 } from 'lucide-react';
 import {
@@ -15,6 +16,7 @@ import {
 } from './ui';
 import { EntryForm, EntryLine, HabitForm, HabitLine, HabitManager, PriorityLine } from './Entries';
 import {
+  monthLabel,
   addDay,
   addMonth,
   pretty,
@@ -39,24 +41,33 @@ export function WordForm() {
       className="stack form"
       onSubmit={stop(() => {
         if (
-          edit((j) => {
-            j.words[year] = word.trim();
-          }, '年度关键词已保存')
+          edit(
+            (j) => {
+              j.words[year] = word.trim();
+            },
+            t('年度关键词已保存', 'Word of the year saved'),
+          )
         )
           close();
       })}
     >
-      <Field title={year + ' 年，你最想记住的词'}>
+      <Field title={t(`${year} 年，你最想记住的词`, `What’s your word for ${year}?`)}>
         <input
           data-first
           value={word}
           maxLength={20}
-          placeholder="写下你的年度关键词"
+          placeholder={t('写下你的年度关键词', 'Your word of the year')}
           onChange={(e) => set(e.target.value)}
         />
       </Field>
       <div className="row wrap tight">
-        {['从容', '好奇', '勇气', '专注', '乐观'].map((w) => (
+        {[
+          t('从容', 'Calm'),
+          t('好奇', 'Curious'),
+          t('勇气', 'Brave'),
+          t('专注', 'Focused'),
+          t('乐观', 'Optimistic'),
+        ].map((w) => (
           <button type="button" key={w} className="chip" onClick={() => set(w)}>
             {w}
           </button>
@@ -71,10 +82,13 @@ export function Motto() {
   return (
     <button
       className="motto"
-      title={journal.words[year] || '写下年度关键词'}
-      onClick={() => open('年度关键词', <WordForm />)}
+      title={journal.words[year] || t('写下年度关键词', 'Choose your word of the year')}
+      onClick={() => open(t('年度关键词', 'Word of the year'), <WordForm />)}
     >
-      <span>我的 {year} 年关键词</span> <em>{journal.words[year] || '写一个词'}</em>
+      <span>
+        {t(`我的 ${year} 年关键词`, journal.words[year] ? `My word for ${year} is` : `My word for ${year}`)}
+      </span>{' '}
+      <em>{journal.words[year] || t('写一个词', 'Choose a word')}</em>
       <Pencil size={15} />
     </button>
   );
@@ -89,9 +103,13 @@ export function Daylight() {
   const { journal, prefs } = usePlan(),
     mode = journal.prefs.period;
   return (
-    <div className="glass light-modes" role="group" aria-label="一天中的光线">
-      <button aria-pressed={mode === 'auto'} title="跟随当地时间" onClick={() => prefs({ period: 'auto' })}>
-        自动
+    <div className="glass light-modes" role="group" aria-label={t('一天中的光线', 'Time of day')}>
+      <button
+        aria-pressed={mode === 'auto'}
+        title={t('跟随当地时间', 'Use local time')}
+        onClick={() => prefs({ period: 'auto' })}
+      >
+        {t('自动', 'Auto')}
       </button>
       {times.map(([v, Icon]) => (
         <button
@@ -113,22 +131,34 @@ export function DayNav() {
     <div className="daynav row">
       <IconButton
         icon={ChevronLeft}
-        title="前一天"
+        title={t('前一天', 'Previous day')}
         onClick={() => setDate(addDay(date, -1))}
         disabled={date <= MIN_DAY}
       />
-      <button className="date-txt" title="选择日期" onClick={() => open('查看哪一天', <DayChooser />)}>
-        {pretty(date)} <span>{weekName(date)}</span>
+      <button
+        className="date-txt"
+        title={t('选择日期', 'Choose date')}
+        onClick={() => open(t('查看哪一天', 'Choose a date'), <DayChooser />)}
+      >
+        {en ? (
+          <>
+            <span>{weekName(date)},</span> {pretty(date)}
+          </>
+        ) : (
+          <>
+            {pretty(date)} <span>{weekName(date)}</span>
+          </>
+        )}
       </button>
       <IconButton
         icon={ChevronRight}
-        title="后一天"
+        title={t('后一天', 'Next day')}
         onClick={() => setDate(addDay(date, 1))}
         disabled={date >= MAX_DAY}
       />
       {date !== now && (
         <button type="button" className="return" onClick={() => setDate(now)}>
-          今天
+          {t('今天', 'Today')}
         </button>
       )}
     </div>
@@ -161,9 +191,9 @@ export function Hero() {
           <button
             type="button"
             className="name"
-            aria-label={'修改昵称，当前为' + name}
-            title="修改昵称"
-            onClick={() => open('修改昵称', <Nickname />)}
+            aria-label={t('修改昵称，当前为', 'Edit nickname, currently ') + name}
+            title={t('修改昵称', 'Edit nickname')}
+            onClick={() => open(t('修改昵称', 'Edit nickname'), <Nickname />)}
             style={
               name.length > 12 ? { fontSize: '.6em' } : name.length > 9 ? { fontSize: '.8em' } : undefined
             }
@@ -185,9 +215,19 @@ export function Hero() {
         >
           <Ring value={percent}>{percent}%</Ring>
           <span>
-            <b>{top ? '已登顶' : !n ? '还没安排' : '已完成 ' + done + ' / ' + n}</b>
+            <b>
+              {top
+                ? t('已登顶', 'Summit reached')
+                : !n
+                  ? t('还没安排', 'No plans yet')
+                  : t(`已完成 ${done} / ${n}`, `${done} of ${n} done`)}
+            </b>
             <small>
-              {top ? '计划都完成了' : n ? '再完成 ' + (n - done) + ' 项就到山顶' : '先定一件小事吧'}
+              {top
+                ? t('计划都完成了', 'Everything is done!')
+                : n
+                  ? t(`再完成 ${n - done} 项就到山顶`, `${n - done} more to the top.`)
+                  : t('先定一件小事吧', 'Start with one small task.')}
             </small>
           </span>
         </button>
@@ -202,7 +242,7 @@ function Priority() {
   const [title, set] = useState('');
   return (
     <Card cls="compact">
-      <h2>{date === now ? '今天' : '当天'}的头等大事</h2>
+      <h2>{date === now ? t('今天的头等大事', 'Today’s priority') : t('当天的头等大事', 'Top priority')}</h2>
       {priority ? (
         <PriorityLine day={date} />
       ) : (
@@ -219,15 +259,15 @@ function Priority() {
           })}
         >
           <input
-            aria-label="头等大事"
-            placeholder="最想完成的一件事"
+            aria-label={t('头等大事', 'Top priority')}
+            placeholder={t('最想完成的一件事', 'The one thing that matters most')}
             required
             maxLength={150}
             value={title}
             onChange={(e) => set(e.target.value)}
           />
           <button type="submit" className="primary">
-            设定
+            {t('设定', 'Set')}
           </button>
         </form>
       )}
@@ -241,13 +281,16 @@ function Quick() {
   const target = when === 'same' ? date : addDay(date, 1);
   return (
     <Card cls="compact">
-      <h2>快速添加</h2>
+      <h2>{t('快速添加', 'Quick add')}</h2>
       <form
         className="inline-form quick"
         onSubmit={stop(() => {
           if (!name.trim()) return;
           if (when === 'other') {
-            open('添加待办', <EntryForm kind="task" day={date} initialTitle={name.trim()} />);
+            open(
+              t('添加待办', 'Add a to-do'),
+              <EntryForm kind="task" day={date} initialTitle={name.trim()} />,
+            );
             set('');
             setWhen('same');
             return;
@@ -259,51 +302,65 @@ function Quick() {
           ) {
             set('');
             if (when !== 'same')
-              toast('已加入' + displayDate(target) + '的待办', () => go('today', target), '查看');
-            else toast('已加入待办');
+              toast(
+                t(`已加入${displayDate(target)}的待办`, `To-do added · ${displayDate(target)}`),
+                () => go('today', target),
+                t('查看', 'View'),
+              );
+            else toast(t('已加入待办', 'To-do added'));
           }
         })}
       >
         <input
           value={name}
           required
-          aria-label="新增待办"
+          aria-label={t('新增待办', 'New to-do')}
           maxLength={150}
-          placeholder="添加待办"
+          placeholder={t('添加待办', 'Add a to-do')}
           onChange={(e) => set(e.target.value)}
         />
-        <select aria-label="待办日期" value={when} onChange={(e) => setWhen(e.target.value)}>
+        <select
+          aria-label={t('待办日期', 'To-do date')}
+          value={when}
+          onChange={(e) => setWhen(e.target.value)}
+        >
           <option value="same">{displayDate(date)}</option>
           {date < MAX_DAY && <option value="next">{displayDate(addDay(date, 1))}</option>}
-          <option value="other">选日期</option>
+          <option value="other">{t('选日期', 'Pick a date')}</option>
         </select>
-        <button className="primary">添加</button>
+        <button className="primary">{t('添加', 'Add')}</button>
       </form>
     </Card>
   );
 }
-export const suggested = ['喝 8 杯水', '散步 20 分钟', '读 10 页书', '晚上 11 点前睡觉', '做拉伸'];
+export const suggested = [
+  t('喝 8 杯水', 'Drink 8 glasses of water'),
+  t('散步 20 分钟', 'Walk for 20 minutes'),
+  t('读 10 页书', 'Read 10 pages'),
+  t('晚上 11 点前睡觉', 'Go to bed by 11 PM'),
+  t('做拉伸', 'Stretch'),
+];
 function HabitList() {
   const { journal, date, edit, open } = usePlan(),
     { habits } = daily(journal, date);
-  const custom = () => open('添加习惯', <HabitForm day={date} />);
+  const custom = () => open(t('添加习惯', 'Add habit'), <HabitForm day={date} />);
   return (
     <Card cls="habits">
-      <Caption title="习惯">
+      <Caption title={t('习惯', 'Habits')}>
         <div className="row tight">
           {!!habits.length && (
             <small>
-              {habits.filter((h) => h.done.includes(date)).length} / {habits.length} 已完成
+              {habits.filter((h) => h.done.includes(date)).length} / {habits.length} {t('已完成', 'done')}
             </small>
           )}
           {!!journal.habits.length && (
             <IconButton
               icon={Settings2}
-              title="管理习惯"
-              onClick={() => open('管理习惯', <HabitManager day={date} />)}
+              title={t('管理习惯', 'Manage habits')}
+              onClick={() => open(t('管理习惯', 'Manage habits'), <HabitManager day={date} />)}
             />
           )}
-          {!!habits.length && <IconButton icon={Plus} title="添加习惯" onClick={custom} />}
+          {!!habits.length && <IconButton icon={Plus} title={t('添加习惯', 'Add habit')} onClick={custom} />}
         </div>
       </Caption>
       {habits.length ? (
@@ -316,8 +373,14 @@ function HabitList() {
         <>
           <p className="sub">
             {journal.habits.length
-              ? '这天还没安排习惯。可以调整原来的习惯，或再加一个。'
-              : '选几件想坚持的小事。每次打卡，都能往山顶走一步。'}
+              ? t(
+                  '这天还没安排习惯。可以调整原来的习惯，或再加一个。',
+                  'No habits scheduled for this day. Edit a habit or add a new one.',
+                )
+              : t(
+                  '选几件想坚持的小事。每次打卡，都能往山顶走一步。',
+                  'Pick a few habits to practice. Each check-in brings you closer to the summit.',
+                )}
           </p>
           <div className="row wrap options">
             {suggested
@@ -338,7 +401,7 @@ function HabitList() {
                           done: [],
                         });
                       },
-                      '已添加每日习惯',
+                      t('已添加每日习惯', 'Daily habit added'),
                       true,
                     )
                   }
@@ -347,7 +410,7 @@ function HabitList() {
                 </Add>
               ))}
             <Add primary onClick={custom}>
-              自己写
+              {t('自己写', 'Custom habit')}
             </Add>
           </div>
         </>
@@ -367,25 +430,26 @@ export default function Today() {
       .map((step) => ({ goal, step })),
   );
   const content = journal.posts.filter((p) => p.date === date && p.status !== 'published');
-  const from = Number(date.slice(5, 7)),
-    to = Number(addMonth(date, 1).slice(5, 7));
-  const addTask = () => open('添加待办', <EntryForm kind="task" day={date} />);
-  const addEvent = () => open('添加安排', <EntryForm day={date} />);
+  const nextMonth = addMonth(date, 1);
+  const from = en ? monthLabel(date) : Number(date.slice(5, 7));
+  const to = en ? monthLabel(nextMonth) : Number(nextMonth.slice(5, 7));
+  const addTask = () => open(t('添加待办', 'Add a to-do'), <EntryForm kind="task" day={date} />);
+  const addEvent = () => open(t('添加安排', 'Add a plan'), <EntryForm day={date} />);
   return (
     <>
       <Hero />
       <div className="stack cards" id="plan" key={date}>
         <Card cls="row between recap-start">
           <div>
-            <h2>{from} 月回顾</h2>
+            <h2>{t(`${from} 月回顾`, `My ${from} review`)}</h2>
             <p className="sub">
               {review?.finished
-                ? '这份回顾已写好，随时可以回来看看。'
-                : '回顾这个月，也给 ' + to + ' 月留个计划。'}
+                ? t('这份回顾已写好，随时可以回来看看。', 'Your review is ready to revisit anytime.')
+                : t(`回顾这个月，也给 ${to} 月留个计划。`, `Look back on the month and plan ${to}.`)}
             </p>
           </div>
           <button className="primary" onClick={() => go('reset')}>
-            {review?.finished ? '查看' : review ? '继续' : '开始'}
+            {review?.finished ? t('查看', 'View') : review ? t('继续', 'Continue') : t('开始', 'Begin')}
           </button>
         </Card>
         <div className="duo focus-cards">
@@ -395,11 +459,13 @@ export default function Today() {
         <HabitList />
         <div className="duo">
           <Card>
-            <Caption title="待办">
-              <IconButton icon={Plus} title="添加待办" onClick={addTask} />
+            <Caption title={t('待办', 'To-dos')}>
+              <IconButton icon={Plus} title={t('添加待办', 'Add a to-do')} onClick={addTask} />
             </Caption>
             {!tasks.length ? (
-              <p className="sub">还没有待办，可以在上方快速添加。</p>
+              <p className="sub">
+                {t('还没有待办，可以在上方快速添加。', 'No to-dos yet. Use Quick add above to create one.')}
+              </p>
             ) : (
               <div className="list">
                 {tasks.map((e) => (
@@ -409,11 +475,13 @@ export default function Today() {
             )}
           </Card>
           <Card>
-            <Caption title={(date === now ? '今天' : '当天') + '的安排'}>
-              <IconButton icon={Plus} title="添加安排" onClick={addEvent} />
+            <Caption title={date === now ? t('今天的安排', 'Today’s schedule') : t('当天的安排', 'Schedule')}>
+              <IconButton icon={Plus} title={t('添加安排', 'Add a plan')} onClick={addEvent} />
             </Caption>
             {!events.length && !content.length && !goals.length && !steps.length ? (
-              <p className="sub">这天没有日程、提醒或运动。</p>
+              <p className="sub">
+                {t('这天没有日程、提醒或运动。', 'No events, reminders or workouts scheduled.')}
+              </p>
             ) : (
               <div className="list">
                 {events.map((e) => (
@@ -424,7 +492,7 @@ export default function Today() {
                 ))}
                 {goals.map((g) => (
                   <button className="list-link" key={g.id} onClick={() => go('goals')}>
-                    目标到期 · {g.title}
+                    {t('目标到期', 'Goal due')} · {g.title}
                     <ChevronRight size={17} />
                   </button>
                 ))}
@@ -432,9 +500,9 @@ export default function Today() {
                   <button
                     className="list-link"
                     key={c.id}
-                    onClick={() => open('编辑内容', <PostForm post={c} />, true)}
+                    onClick={() => open(t('编辑内容', 'Edit post'), <PostForm post={c} />, true)}
                   >
-                    计划发布 · {c.title}
+                    {t('计划发布', 'Scheduled post')} · {c.title}
                     <ChevronRight size={17} />
                   </button>
                 ))}

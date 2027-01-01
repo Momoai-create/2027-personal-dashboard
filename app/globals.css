@@ -2,6 +2,7 @@
 @import './planner/views.css';
 @import './planner/phone.css';
 @import './planner/avatar.css';
+@import './planner/english.css';
 @font-face {
   font-family: Manrope;
   font-style: normal;

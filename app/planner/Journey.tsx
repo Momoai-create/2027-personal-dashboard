@@ -1,3 +1,4 @@
+import { en, t } from './locale';
 import { useState } from 'react';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { usePlan, Heading, Card, Caption, Ring, PointDetails, SaveRow, stop, Field, DateInput } from './ui';
@@ -6,15 +7,18 @@ import { replaceById, type Win } from './schema';
 import { prices } from './logic';
 
 const ruleRows = [
-  ['习惯或待办', prices.habit],
-  ['一次运动', prices.workout],
-  ['头等大事', prices.priority],
-  ['当天登顶', prices.summit],
-  ['目标前进一步', prices.step],
-  ['发布一篇内容', prices.publish],
-  ['完成月度回顾', prices.review],
-  ['达成目标', prices.goal],
+  [t('习惯或待办', 'Habit or to-do'), prices.habit],
+  [t('一次运动', 'Workout'), prices.workout],
+  [t('头等大事', 'Top priority'), prices.priority],
+  [t('当天登顶', 'Daily summit'), prices.summit],
+  [t('目标前进一步', 'Goal step'), prices.step],
+  [t('发布一篇内容', 'Publish a post'), prices.publish],
+  [t('完成月度回顾', 'Monthly review'), prices.review],
+  [t('达成目标', 'Reach a goal'), prices.goal],
 ];
+function activeDays(n: number) {
+  return en ? `${n} active ${n === 1 ? 'day' : 'days'}` : '打卡 ' + n + ' 天';
+}
 function Range() {
   const { year, stats, date, go } = usePlan();
   const [picked, choose] = useState('');
@@ -26,10 +30,12 @@ function Range() {
       : months[1];
   return (
     <Card cls="range-card">
-      <Caption title={year + ' 年的山脉'}>
-        <span className="sub">每打卡一天，山峰就高一点。</span>
+      <Caption title={en ? 'Peaks of ' + year : year + ' 年的山脉'}>
+        <span className="sub">
+          {t('每打卡一天，山峰就高一点。', 'Each active day makes the peak a little higher.')}
+        </span>
       </Caption>
-      <div className="peaks" role="group" aria-label="每月打卡天数">
+      <div className="peaks" role="group" aria-label={t('每月打卡天数', 'Active days by month')}>
         {months.map((month, i) => {
           const n = stats.months[month] || 0,
             on = month === active;
@@ -39,8 +45,8 @@ function Range() {
               key={month}
               className="peak"
               aria-pressed={on}
-              aria-label={monthName(month) + '打卡 ' + n + ' 天'}
-              title={monthName(month) + ' · ' + n + ' 天'}
+              aria-label={monthName(month) + (en ? ', ' : '') + activeDays(n)}
+              title={monthName(month) + ' · ' + (en ? activeDays(n) : n + ' 天')}
               onClick={() => choose(month)}
             >
               <span
@@ -60,7 +66,9 @@ function Range() {
                 </svg>
               </span>
               <span className="mount-label">
-                {i === 0 ? (
+                {en ? (
+                  monthName(month)[0]
+                ) : i === 0 ? (
                   <>
                     <span>{String(year - 1).slice(2)}年</span>12月
                   </>
@@ -73,7 +81,7 @@ function Range() {
         })}
       </div>
       <button type="button" className="range-link" onClick={() => go('calendar', active + '-01')}>
-        {monthName(active)} · 打卡 {stats.months[active] || 0} 天 <ChevronRight size={15} />
+        {monthName(active)} · {activeDays(stats.months[active] || 0)} <ChevronRight size={15} />
       </button>
     </Card>
   );
@@ -87,12 +95,16 @@ export function WinForm({ win }: { win?: Win }) {
       className="stack"
       onSubmit={stop(() => {
         if (
-          edit((j) => replaceById(j.wins, { id: win?.id || id(), title, date: day }), '已记下这件小事', true)
+          edit(
+            (j) => replaceById(j.wins, { id: win?.id || id(), title, date: day }),
+            t('已记下这件小事', 'Small win saved'),
+            true,
+          )
         )
           close();
       })}
     >
-      <Field title="发生了什么">
+      <Field title={t('发生了什么', 'What happened?')}>
         <textarea
           rows={3}
           required
@@ -102,7 +114,7 @@ export function WinForm({ win }: { win?: Win }) {
           onChange={(e) => setTitle(e.target.value)}
         />
       </Field>
-      <Field title="日期">
+      <Field title={t('日期', 'Date')}>
         <DateInput date={day} change={setDay} />
       </Field>
       <SaveRow
@@ -114,7 +126,7 @@ export function WinForm({ win }: { win?: Win }) {
                   (j) => {
                     j.wins = j.wins.filter((w) => w.id !== win.id);
                   },
-                  '已移除',
+                  t('已移除', 'Removed'),
                   true,
                 );
                 close();
@@ -131,37 +143,63 @@ export default function Journey() {
   const { level, levelProgress, left, streak, longest, summits, markers } = stats;
   return (
     <>
-      <Heading sub="看看走过的路，和下一座要翻过的山。" />
+      <Heading sub={t('看看走过的路，和下一座要翻过的山。', 'See how far you’ve come and what’s ahead.')} />
       <div className="stack">
         <div className="duo journey-top">
           <Card cls="level-card">
-            <button onClick={() => open('积分明细', <PointDetails />)}>
+            <button onClick={() => open(t('积分明细', 'Point history'), <PointDetails />)}>
               <Ring value={levelProgress * 100} large>
                 {level}
               </Ring>
               <span className="stack small-gap">
-                <strong>第 {level} 级</strong>
+                <strong>{en ? `Level ${level}` : `第 ${level} 级`}</strong>
                 <span>
-                  再得 {left} 分就到第 {level + 1} 级
+                  {en
+                    ? `${left} ${left === 1 ? 'point' : 'points'} to level ${level + 1}`
+                    : `再得 ${left} 分就到第 ${level + 1} 级`}
                 </span>
                 <span className="row wrap tiny-stats">
                   <span>
-                    连续 <b>{streak}</b> 天
+                    {en ? (
+                      <>
+                        <b>{streak}</b>-day streak
+                      </>
+                    ) : (
+                      <>
+                        连续 <b>{streak}</b> 天
+                      </>
+                    )}
                   </span>
                   <span>
-                    最长 <b>{longest}</b> 天
+                    {en ? (
+                      <>
+                        Best <b>{longest}</b> {longest === 1 ? 'day' : 'days'}
+                      </>
+                    ) : (
+                      <>
+                        最长 <b>{longest}</b> 天
+                      </>
+                    )}
                   </span>
                   <span>
-                    登顶 <b>{summits}</b> 次
+                    {en ? (
+                      <>
+                        <b>{summits}</b> {summits === 1 ? 'summit' : 'summits'}
+                      </>
+                    ) : (
+                      <>
+                        登顶 <b>{summits}</b> 次
+                      </>
+                    )}
                   </span>
                 </span>
               </span>
             </button>
           </Card>
           <Card>
-            <Caption title="积分规则">
-              <button className="link" onClick={() => open('积分明细', <PointDetails />)}>
-                查看明细
+            <Caption title={t('积分规则', 'Earning points')}>
+              <button className="link" onClick={() => open(t('积分明细', 'Point history'), <PointDetails />)}>
+                {t('查看明细', 'History')}
               </button>
             </Caption>
             <div className="rules">
@@ -176,7 +214,7 @@ export default function Journey() {
         </div>
         <Range />
         <Card>
-          <Caption title="里程碑">
+          <Caption title={t('里程碑', 'Milestones')}>
             <span>
               {markers.filter(([, a, b]) => a >= b).length} / {markers.length}
             </span>
@@ -196,7 +234,7 @@ export default function Journey() {
                   </svg>
                   <div>
                     <b>{name}</b>
-                    <small>{done ? '已达成' : actual + ' / ' + total}</small>
+                    <small>{done ? t('已达成', 'Achieved') : actual + ' / ' + total}</small>
                   </div>
                 </div>
               );
@@ -204,7 +242,7 @@ export default function Journey() {
           </div>
         </Card>
         <Card cls="stack small-gap">
-          <h2>值得记住的小事</h2>
+          <h2>{t('值得记住的小事', 'Small wins')}</h2>
           <form
             className="inline-form"
             onSubmit={stop(() => {
@@ -214,7 +252,7 @@ export default function Journey() {
                   (j) => {
                     j.wins.push({ id: id(), date, title: text.trim() });
                   },
-                  '已记下',
+                  t('已记下', 'Saved'),
                   true,
                 )
               )
@@ -225,14 +263,19 @@ export default function Journey() {
               required
               value={text}
               maxLength={180}
-              aria-label="值得记住的小事"
+              aria-label={t('值得记住的小事', 'Small wins')}
               onChange={(e) => set(e.target.value)}
-              placeholder="哪件小事让你觉得自己做得不错？"
+              placeholder={t('哪件小事让你觉得自己做得不错？', 'A small win today?')}
             />
-            <button className="primary">记下</button>
+            <button className="primary">{t('记下', 'Save')}</button>
           </form>
           {journal.wins.length === 0 ? (
-            <p className="hint">写下开心的事，等低落时再来读一读。</p>
+            <p className="hint">
+              {t(
+                '写下开心的事，等低落时再来读一读。',
+                'Keep the good moments here for days when you need a lift.',
+              )}
+            </p>
           ) : (
             <div className="list">
               {[...journal.wins]
@@ -242,7 +285,7 @@ export default function Journey() {
                   <button
                     className="list-link"
                     key={w.id}
-                    onClick={() => open('编辑记录', <WinForm win={w} />)}
+                    onClick={() => open(t('编辑记录', 'Edit win'), <WinForm win={w} />)}
                   >
                     <span className="stack small-gap">
                       <small>{pretty(w.date)}</small>

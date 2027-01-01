@@ -1,3 +1,4 @@
+import { t } from './locale';
 import { journalSchema, uniquePhotos, type Journal, type Edit } from './schema';
 import { id, today } from './dates';
 import { initialJournal, storageKey } from './seed';
@@ -5,13 +6,13 @@ import { initialJournal, storageKey } from './seed';
 type Copy = { data: Journal; written: number; token: string };
 type Status = 'loading' | 'local' | 'failed' | 'blocked';
 export type VaultState = { data: Journal; status: Status; detail: string; written: number; ready: boolean };
-const asError = (e: unknown) => (e instanceof Error ? e.message : '未能保存');
+const asError = (e: unknown) => (e instanceof Error ? e.message : t('未能保存', 'Could not save changes.'));
 
 const asData = (file: Blob) =>
   new Promise<string>((yes, no) => {
     const r = new FileReader();
     r.onload = () => yes(String(r.result));
-    r.onerror = () => no(new Error('图片读取失败'));
+    r.onerror = () => no(new Error(t('图片读取失败', 'Could not read the image.')));
     r.readAsDataURL(file);
   });
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -21,7 +22,8 @@ async function disk<T>(action: 'get' | 'put' | 'delete', k: string, val?: T) {
       const opening = indexedDB.open('four-seasons-planner-files-v1', 1);
       opening.onupgradeneeded = () => opening.result.createObjectStore('journal');
       opening.onsuccess = () => resolve(opening.result);
-      opening.onerror = () => reject(new Error('浏览器无法使用本地存储'));
+      opening.onerror = () =>
+        reject(new Error(t('浏览器无法使用本地存储', 'Browser storage is unavailable.')));
     });
   const db = await dbPromise;
   return new Promise<T | undefined>((resolve, reject) => {
@@ -29,26 +31,30 @@ async function disk<T>(action: 'get' | 'put' | 'delete', k: string, val?: T) {
       store = tx.objectStore('journal');
     const op = action === 'get' ? store.get(k) : action === 'put' ? store.put(val, k) : store.delete(k);
     tx.oncomplete = () => resolve(op.result as T);
-    tx.onabort = tx.onerror = () => reject(new Error('本地空间不足，请先导出手帐备份'));
+    tx.onabort = tx.onerror = () =>
+      reject(
+        new Error(t('本地空间不足，请先导出手帐备份', 'Storage is full. Export a backup before continuing.')),
+      );
   });
 }
 async function unpackPhoto(url: string) {
   if (typeof url !== 'string' || url.length > 2900000 || !url.startsWith('data:image/jpeg;base64,'))
-    throw new Error('备份中的照片格式不对');
+    throw new Error(t('备份中的照片格式不对', 'The backup contains an unsupported photo.'));
   const bytes = Uint8Array.from(atob(url.slice(23)), (s) => s.charCodeAt(0));
-  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) throw new Error('有一张照片无法打开');
+  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255)
+    throw new Error(t('有一张照片无法打开', 'Could not open one of the photos.'));
   const file = new Blob([bytes], { type: 'image/jpeg' });
   const image = await createImageBitmap(file);
   image.close();
   return file;
 }
 export async function optimizePhoto(file: File) {
-  if (file.size > 30000000) throw new Error('请选择小于 30 兆的照片');
+  if (file.size > 30000000) throw new Error(t('请选择小于 30 兆的照片', 'Choose a photo under 30 MB.'));
   let img: ImageBitmap;
   try {
     img = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('照片无法读取，请换一张常用格式的图片');
+    throw new Error(t('照片无法读取，请换一张常用格式的图片', 'Cannot open this photo. Try a JPEG or PNG.'));
   }
   const s = Math.min(1, 1500 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
@@ -61,11 +67,15 @@ export async function optimizePhoto(file: File) {
   img.close();
   const encode = (quality: number) =>
     new Promise<Blob>((ok, fail) =>
-      c.toBlob((b) => (b ? ok(b) : fail(new Error('照片处理失败'))), 'image/jpeg', quality),
+      c.toBlob(
+        (b) => (b ? ok(b) : fail(new Error(t('照片处理失败', 'Could not process the photo.')))),
+        'image/jpeg',
+        quality,
+      ),
     );
   let blob = await encode(0.88);
   if (blob.size > 2000000) blob = await encode(0.72);
-  if (blob.size > 2000000) throw new Error('请选择尺寸小一点的照片');
+  if (blob.size > 2000000) throw new Error(t('请选择尺寸小一点的照片', 'Choose a smaller photo.'));
   return blob;
 }
 export function download(blob: Blob, name: string) {
@@ -80,15 +90,21 @@ export function download(blob: Blob, name: string) {
 }
 const maxBackupBytes = 190_000_000;
 export async function parseBackup(file: File) {
-  if (file.size > maxBackupBytes) throw new Error('备份太大，无法在当前浏览器展开');
+  if (file.size > maxBackupBytes)
+    throw new Error(t('备份太大，无法在当前浏览器展开', 'This backup is too large to open in your browser.'));
   let raw;
   try {
     raw = JSON.parse(await file.text());
   } catch {
-    throw new Error('无法读取，请使用从四季手帐导出的备份文件');
+    throw new Error(
+      t('无法读取，请使用从四季手帐导出的备份文件', 'Choose a JSON backup exported from the dashboard.'),
+    );
   }
   const result = journalSchema.safeParse(raw?.data);
-  if (!result.success || raw?.app !== 'four-seasons') throw new Error('备份格式不正确，原来的手帐没有改动');
+  if (!result.success || raw?.app !== 'four-seasons')
+    throw new Error(
+      t('备份格式不正确，原来的手帐没有改动', 'Invalid backup. Your existing records are unchanged.'),
+    );
   const data = result.data,
     photos = new Map<string, Blob>();
   for (const photo of uniquePhotos(data)) {
@@ -133,7 +149,10 @@ export class Vault {
     const copy = a && b ? (a.written >= b.written ? a : b) : a || b;
     if (copy) {
       const parsed = journalSchema.safeParse(copy.data);
-      if (!parsed.success) throw new Error('本机记录无法读取，已停止自动写入');
+      if (!parsed.success)
+        throw new Error(
+          t('本机记录无法读取，已停止自动写入', 'Could not read local data. Autosave has paused.'),
+        );
       return { ...copy, data: parsed.data };
     }
   }
@@ -153,7 +172,11 @@ export class Vault {
       try {
         await disk('put', this.key, value);
       } catch {
-        if (!cached && value === this.copy) this.update('failed', '浏览器无法写入本地数据，请导出备份。');
+        if (!cached && value === this.copy)
+          this.update(
+            'failed',
+            t('浏览器无法写入本地数据，请导出备份。', 'This browser cannot save changes. Export a backup.'),
+          );
       }
     });
   }
@@ -207,11 +230,15 @@ export class Vault {
     this.update('local', '', true);
   }
   edit = (fn: Edit) => {
-    if (!this.state.ready) throw new Error('正在打开手帐，请稍后再试');
+    if (!this.state.ready)
+      throw new Error(t('正在打开手帐，请稍后再试', 'The dashboard is loading. Try again in a moment.'));
     const draft = structuredClone(this.copy.data);
     fn(draft);
     const checked = journalSchema.safeParse(draft);
-    if (!checked.success) throw new Error('有一项内容超出范围，请检查后再保存');
+    if (!checked.success)
+      throw new Error(
+        t('有一项内容超出范围，请检查后再保存', 'Check your entries for an invalid value before saving.'),
+      );
 
     this.copy = { data: checked.data, token: id(), written: Math.max(Date.now(), this.copy.written + 1) };
     this.persist();
@@ -219,7 +246,7 @@ export class Vault {
   };
   async photo(key: string) {
     const cached = await disk<Blob>('get', this.key + key);
-    if (!cached) throw new Error('找不到照片');
+    if (!cached) throw new Error(t('找不到照片', 'Photo not found.'));
     return cached;
   }
   async addPhoto(blob: Blob, key = id() as string) {
@@ -234,9 +261,14 @@ export class Vault {
     const file = { app: 'four-seasons', exported: new Date().toISOString(), data: copy.data, photos };
     const output = new Blob([JSON.stringify(file)], { type: 'application/json' });
     if (output.size > maxBackupBytes) {
-      throw new Error('备份超过 190 MB。请先另存愿景照片，再减少照片数量后导出。');
+      throw new Error(
+        t(
+          '备份超过 190 MB。请先另存愿景照片，再减少照片数量后导出。',
+          'Your backup exceeds 190 MB. Save copies of your vision board photos, then remove some photos and try again.',
+        ),
+      );
     }
-    download(output, '四季手帐-' + today() + '.json');
+    download(output, t('四季手帐-', 'dashboard-') + today() + '.json');
   }
   async restore(parsed: Awaited<ReturnType<typeof parseBackup>>) {
     for (const [key, blob] of parsed.photos) await this.addPhoto(blob, key);
