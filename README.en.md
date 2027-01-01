@@ -1,0 +1,63 @@
+# 2027 Personal Dashboard
+
+[简体中文](README.md)　·　**English**
+
+I took inspiration from the [2027 planner that Kamna Bhadoriya (@kamnaBhadoriya) shared on X](https://x.com/kamnaBhadoriya/status/2137885132271100277). I kept her idea of a hiker climbing a mountain as you finish your daily tasks. For this version I added changing seasons and daylight, a choice of hikers and outfits, and a separate portrait trail for phones.
+
+**[Open the dashboard](https://momoai-create.github.io/four-seasons-planner/?lang=en)**　·　[Download the offline version](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-en.html)　·　[Full build prompt](PROMPT.en.md)　·　[Download the Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip)
+
+## Watch the demos
+
+**[▶ Desktop · 2× speed](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)**　　**[▶ Mobile · 1.6× speed](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)**
+
+The two original 1080p recordings show the Chinese interface. The screenshots below show the English version. Select either image to play the corresponding recording.
+
+[![The desktop dashboard at dusk in spring. Two of five tasks are complete. Play the desktop demo.](assets/desktop-en.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)
+
+[![Four phone screens showing a spring evening, summer afternoon, autumn morning and winter night. Play the mobile demo.](assets/mobile-en.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)
+
+## Try your first climb
+
+Replace `name` with your nickname and choose a hiker. Add two to-dos to **Today**. Check off the first and you’re halfway up the mountain. Finish the second and the flag at the summit changes color. Your priority, to-dos, habits and workouts all count toward the climb.
+
+Tap the hiker to change outfits. The landscape follows the selected date and your local time. You can also pin a favorite scene, such as a spring evening. On desktop, the sidebar lists all ten views. On a phone, swipe left on the bottom bar to reach **Review**, **Calendar**, **Year** and **Vision**.
+
+Choose English or Simplified Chinese on the welcome screen or in **Settings**. Switching languages preserves your records, including your own text and amounts in Chinese yuan.
+
+## Save your data
+
+A new dashboard starts empty. The example entries in the screenshots and videos are for demonstration only. The app keeps records and photos in your browser. It does not upload them to GitHub. Use the same browser and open the same URL or file to continue where you left off.
+
+The website, offline copies and other devices do not sync automatically. Before changing browsers, moving your offline file or clearing browser data, go to **Settings → Data & backups** and export a JSON backup. Import it into the new dashboard and review the summary. **Confirming the import replaces the destination dashboard’s records.** Keep your backup private.
+
+## Give this to GPT or Astra
+
+> Use the source and template at https://github.com/Momoai-create/four-seasons-planner and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
+
+If your assistant cannot access GitHub, attach the [plain-text prompt](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-prompt-en.txt) and the [source archive](https://github.com/Momoai-create/four-seasons-planner/archive/refs/heads/main.zip).
+
+## Generate a copy with the Skill
+
+[Download the Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip), unzip it and place the whole `four-seasons-planner` folder containing `SKILL.md` in `~/.codex/skills/`. Restart Codex and try this in a new conversation.
+
+> $four-seasons-planner Create my dashboard in English. Call me Alex, use the male hiker and start on an autumn evening. My word for the year is Focus. Give me a single HTML file.
+
+The generator requires Python 3.9 or later and uses only the standard library. You can also run it from the repository root. Each copy gets its own storage key. See the [English Skill guide](SKILL.en.md) for all options.
+
+```sh
+python3 scripts/create_planner.py --lang en --output "local/Alex.html" --name Alex --avatar male --season autumn --period evening --word Focus
+```
+
+## Development
+
+Use Node.js 22.13 or later. The UI and illustrations live in [app/planner](app/planner). See [PortraitScene.tsx](app/planner/PortraitScene.tsx) for the portrait trail and [phone.css](app/planner/phone.css) for the mobile layout.
+
+```sh
+npm ci
+npm run check
+python3 tests/test_generator.py
+```
+
+The build embeds the code, styles, fonts and illustrations in `index.html`. Add `?lang=en` to the URL for English. To package both languages and the Skill, run `python3 scripts/package_skill.py --output local/release` with a new output directory.
+
+See [font credits](public/fonts/README.md) for the typefaces. The standalone file includes the licenses for React, React DOM, Scheduler, Lucide, Zod and the bundled fonts under `third-party-notices`.
