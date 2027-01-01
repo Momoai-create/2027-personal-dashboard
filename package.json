@@ -2,6 +2,11 @@
   "name": "four-seasons-planner",
   "version": "1.1.0",
   "private": true,
+  "homepage": "https://momoai-create.github.io/four-seasons-planner/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Momoai-create/four-seasons-planner.git"
+  },
   "description": "2027 个人看板 · A bilingual personal dashboard with seasonal mountain trails and local backups.",
   "type": "module",
   "engines": {
