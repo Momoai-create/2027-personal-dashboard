@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../public/favicon.svg" />
+    <title>2027 个人看板 · 演示</title>
+    <style>
+      @font-face {
+        font-family: Fraunces;
+        src: url('../public/fonts/Fraunces.woff2') format('woff2');
+        font-weight: 400 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url('../public/fonts/Manrope.woff2') format('woff2');
+        font-weight: 400 800;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: clamp(16px, 3vw, 42px) 14px 26px;
+        color: #2e2632;
+        background: linear-gradient(165deg, #efd2dc, #fff0df 56%, #dce1c7);
+        font:
+          500 1rem/1.5 Manrope,
+          'Avenir Next',
+          'PingFang SC',
+          'Microsoft YaHei',
+          'Noto Sans CJK SC',
+          sans-serif;
+        font-synthesis: none;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      main {
+        margin: auto;
+        max-width: 1080px;
+      }
+      header,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header,
+      footer {
+        flex-wrap: wrap;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.45em;
+        margin: 0;
+        font:
+          600 clamp(21px, 3vw, 32px) / 1.25 Fraunces,
+          'Songti SC',
+          'Noto Serif SC',
+          serif;
+      }
+      h1 img {
+        width: 1.2em;
+      }
+      nav {
+        background: #fffc;
+        padding: 4px;
+        border-radius: 20px;
+        gap: 3px;
+      }
+      nav a {
+        padding: 9px 18px;
+        border-radius: 16px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      nav a[aria-current] {
+        background: #41472c;
+        color: white;
+      }
+      figure {
+        display: flex;
+        justify-content: center;
+        margin: 22px auto 17px;
+      }
+      video {
+        display: block;
+        object-fit: contain;
+        aspect-ratio: 16/9;
+        width: min(100%, calc((100svh - 206px) * 16 / 9));
+        min-width: min(440px, 100%);
+        height: auto;
+        border-radius: 18px;
+        box-shadow: 0 16px 48px #6f41582b;
+        background: #1c1924;
+      }
+      .portrait video {
+        aspect-ratio: 9/16;
+        width: min(100%, calc((100svh - 206px) * 9 / 16));
+        min-width: min(265px, 100%);
+      }
+      footer {
+        font-size: 0.91rem;
+        color: #44394b;
+      }
+      footer div {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 700px) {
+        header,
+        footer {
+          flex-direction: column;
+        }
+        nav a {
+          padding: 7px 14px;
+        }
+        figure {
+          margin: 14px 0;
+        }
+        .portrait video {
+          width: min(100%, calc((100svh - 231px) * 9 / 16));
+        }
+        footer {
+          font-size: 0.85rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><img src="../public/favicon.svg" alt="" /><span id="title">2027 个人看板</span></h1>
+        <nav>
+          <a id="desktop" href="?view=desktop">电脑横屏</a><a id="mobile" href="?view=mobile">手机竖屏</a>
+        </nav>
+      </header>
+      <figure>
+        <video playsinline controls preload="metadata" aria-describedby="detail"></video>
+      </figure>
+      <footer>
+        <span id="detail"></span>
+        <div><a id="download" download>下载视频</a><a id="open" href="../">打开看板 ↗</a></div>
+      </footer>
+      <noscript><a href="desktop.mp4">横屏 / Desktop</a> · <a href="mobile.mp4">竖屏 / Mobile</a></noscript>
+    </main>
+    <script>
+      const query = new URLSearchParams(location.search);
+      const en = query.get('lang') === 'en';
+      const view = query.get('view') === 'mobile' ? 'mobile' : 'desktop';
+      const portrait = view === 'mobile';
+      const id = (key) => document.getElementById(key);
+      const video = document.querySelector('video');
+      const file = view + '.mp4';
+      document.body.classList.toggle('portrait', portrait);
+      if (en) {
+        document.documentElement.lang = 'en';
+        id('title').textContent = '2027 Personal Dashboard';
+        id('desktop').textContent = 'Desktop';
+        id('mobile').textContent = 'Mobile';
+        id('download').textContent = 'Download video';
+        id('open').textContent = 'Open dashboard ↗';
+        id('open').href = '../?lang=en';
+        for (const key of ['desktop', 'mobile']) id(key).href += '&lang=en';
+      }
+      id(view).setAttribute('aria-current', 'page');
+      document.title = id('title').textContent + ' · ' + id(view).textContent;
+      id('detail').textContent =
+        (en ? 'Chinese interface' : '中文界面') + ' · 1080p · ' + (portrait ? '1.6×' : '2×');
+      id('download').href = file;
+      video.setAttribute('aria-label', document.title);
+      video.src = file + '#t=0.1';
+    </script>
+  </body>
+</html>
