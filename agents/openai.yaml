@@ -1,4 +1,4 @@
 interface:
-  display_name: "2027 个人看板"
+  display_name: "2027 Personal Dashboard"
   short_description: "生成中英文四季看板，支持手机、电脑、登山打卡和离线备份"
   default_prompt: "请用 $four-seasons-planner 为我做一份能离线使用的中文四季手帐，让我第一次打开时选择昵称和登山角色。"
