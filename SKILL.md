@@ -3,7 +3,7 @@ name: four-seasons-planner
 description: Build or customize the bilingual 2027 Personal Dashboard. 生成或定制可离线使用的中英文四季手帐网站，包含四季山景、登山打卡、男女角色换装、日历、目标、收支和愿景板。适用于想复刻四季手帐、用自己的昵称生成独立 HTML，或按参考图调整此模板的请求。普通日程咨询不需要使用此技能。
 ---
 
-# 2027 个人看板
+# 2027 Personal Dashboard
 
 For requests in English, follow [the English instructions](SKILL.en.md), use `--lang en` and refer to [PROMPT.en.md](PROMPT.en.md).
 
@@ -33,7 +33,7 @@ python3 "SKILL_DIR/scripts/create_planner.py" --output "小满的手帐.html" --
 
 ## 按参考图改版
 
-需要更改布局或业务逻辑时，先读 [PROMPT.md](PROMPT.md) 对应章节。完整源码位于 [GitHub 仓库](https://github.com/Momoai-create/four-seasons-planner)。有源码时修改 `app/planner/`，运行 `npm ci` 和 `npm run check` 重新生成 `index.html`。不要直接修改压缩过的脚本。无源码也能使用以上生成命令。
+需要更改布局或业务逻辑时，先读 [PROMPT.md](PROMPT.md) 对应章节。完整源码位于 [GitHub 仓库](https://github.com/Momoai-create/2027-personal-dashboard)。有源码时修改 `app/planner/`，运行 `npm ci` 和 `npm run check` 重新生成 `index.html`。不要直接修改压缩过的脚本。无源码也能使用以上生成命令。
 
 沿用桌面横向山谷与手机竖向山路。两端用同一套人物、记录和完成率。人物脚底和路径共用坐标系。头等大事、待办、习惯和运动计入登山进度，日程和提醒不计入。角色、季节和时段切换不应重置任务。
 
