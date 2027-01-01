@@ -1,9 +1,11 @@
 ---
 name: four-seasons-planner
-description: 生成或定制可离线使用的中文四季手帐网站，包含四季山景、登山打卡、男女角色换装、日历、目标、收支和愿景板。适用于想复刻四季手帐、用自己的昵称生成独立 HTML，或按参考图调整此模板的请求。普通日程咨询不需要使用此技能。
+description: Build or customize the bilingual 2027 Personal Dashboard. 生成或定制可离线使用的中英文四季手帐网站，包含四季山景、登山打卡、男女角色换装、日历、目标、收支和愿景板。适用于想复刻四季手帐、用自己的昵称生成独立 HTML，或按参考图调整此模板的请求。普通日程咨询不需要使用此技能。
 ---
 
-# 四季手帐
+# 2027 个人看板
+
+For requests in English, follow [the English instructions](SKILL.en.md), use `--lang en` and refer to [PROMPT.en.md](PROMPT.en.md).
 
 根据请求选择交付方式。用户要成品时，优先用随附模板生成可打开的文件。用户只要提示词时，直接使用 [PROMPT.md](PROMPT.md) 中的完整规格，结合用户的改动要求交付，不必构建网站。
 
@@ -21,6 +23,7 @@ python3 "SKILL_DIR/scripts/create_planner.py" --output "我的四季手帐.html"
 python3 "SKILL_DIR/scripts/create_planner.py" --output "小满的手帐.html" --name "小满" --avatar female --season autumn --period evening --word "从容"
 ```
 
+- `--lang zh|en` 默认中文，英文用 `--lang en`。首次打开和设置里都可以切换语言，使用同一份记录。
 - `--avatar ask|female|male`。指定角色可直接进入首页，之后在衣柜中更换。
 - `--season` 和 `--outfit` 均接受 `auto|spring|summer|autumn|winter`。不传 `--season` 时山景随日期切换。不传 `--outfit` 时服装跟随山景季节。想在冬天穿秋装，用 `--season winter --outfit autumn`。
 - `--period auto|morning|day|evening|night` 控制光线。默认跟随设备时间。
