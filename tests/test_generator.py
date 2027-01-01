@@ -30,6 +30,8 @@ class GeneratorTests(unittest.TestCase):
         html = self.invoke(filename, *args).read_text(encoding="utf-8")
         before, payload = html.split(TAG)
         payload, after = payload.split("</script>", 1)
+        self.assertIn('<title>2027 Personal Dashboard</title>', before)
+        self.assertIn('<html lang="zh-CN">', before)
         self.assertEqual(before + TAG + "{}</script>" + after,
                          (ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertNotRegex(payload, r"[<>&]")

@@ -14,10 +14,9 @@ PERIODS = ("auto", "morning", "day", "evening", "night")
 
 def english_version(html):
     """Set the default language before the first render, even for file URLs."""
-    if '<html lang="zh-CN">' not in html or '<title>2027 个人看板</title>' not in html:
+    if '<html lang="zh-CN">' not in html or '<title>2027 Personal Dashboard</title>' not in html:
         raise ValueError("Missing bilingual template. Rebuild index.html first.")
-    return (html.replace('<html lang="zh-CN">', '<html lang="en">', 1)
-                .replace('<title>2027 个人看板</title>', '<title>2027 Personal Dashboard</title>', 1))
+    return html.replace('<html lang="zh-CN">', '<html lang="en">', 1)
 
 
 def render(options, template=None):
@@ -32,7 +31,7 @@ def render(options, template=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="生成独立的 2027 个人看板 HTML。 Create a standalone dashboard without overwriting existing files.")
+    parser = argparse.ArgumentParser(description="生成独立的 2027 Personal Dashboard HTML。 Create a standalone dashboard without overwriting existing files.")
     parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="界面语言 / Interface language")
     parser.add_argument("--output", required=True, type=Path, help="新文件 / New HTML path")
     parser.add_argument("--name", default="name", help="昵称 / Nickname (default name)")
