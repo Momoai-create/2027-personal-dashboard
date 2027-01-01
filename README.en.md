@@ -30,7 +30,7 @@ A new dashboard starts empty. The example entries in the screenshots and videos 
 
 The website, offline copies and other devices do not sync automatically. Before changing browsers, moving your offline file or clearing browser data, go to **Settings → Data & backups** and export a JSON backup. Import it into the new dashboard and review the summary. **Confirming the import replaces the destination dashboard’s records.** Keep your backup private.
 
-## Give this to GPT or Astra
+## Give this to Codex or Claude
 
 > Use the source and template at https://github.com/Momoai-create/four-seasons-planner and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
 
