@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="../public/favicon.svg" />
-    <title>2027 个人看板 · 演示</title>
+    <title>2027 Personal Dashboard · 演示</title>
     <style>
       @font-face {
         font-family: Fraunces;
@@ -143,7 +143,7 @@
   <body>
     <main>
       <header>
-        <h1><img src="../public/favicon.svg" alt="" /><span id="title">2027 个人看板</span></h1>
+        <h1><img src="../public/favicon.svg" alt="" /><span id="title">2027 Personal Dashboard</span></h1>
         <nav>
           <a id="desktop" href="?view=desktop">电脑横屏预览</a><a id="mobile" href="?view=mobile">手机竖屏预览</a>
         </nav>
@@ -168,7 +168,6 @@
       document.body.classList.toggle('portrait', portrait);
       if (en) {
         document.documentElement.lang = 'en';
-        id('title').textContent = '2027 Personal Dashboard';
         id('desktop').textContent = 'Desktop preview';
         id('mobile').textContent = 'Mobile preview';
         id('download').textContent = 'Download video';
