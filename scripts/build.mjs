@@ -52,9 +52,9 @@ const html = [
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
   '<meta name="referrer" content="no-referrer">',
   "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'\">",
-  '<title>四季手帐</title><link rel="icon" href="' + favicon + '">',
+  '<title>2027 个人看板</title><link rel="icon" href="' + favicon + '">',
   '<style>' + css + '</style></head><body><div id="app"></div>',
-  '<noscript>请在浏览器中开启 JavaScript，再打开手帐。</noscript>',
+  '<noscript>请在浏览器中开启 JavaScript 后再打开看板。 Enable JavaScript to open your dashboard.</noscript>',
   '<script type="application/json" id="planner-config">{}</script>',
   '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>',
   '<script type="text/plain" id="third-party-notices">' +
