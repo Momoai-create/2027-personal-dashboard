@@ -4,9 +4,10 @@ const root = typeof document === 'undefined' ? null : document.documentElement;
 const requested = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lang');
 export const en = requested === 'en' || (requested !== 'zh' && root?.lang === 'en');
 export const t = <C extends string, E extends string>(zh: C, english: E): C | E => (en ? english : zh);
+export const dashboardTitle = '2027 Personal Dashboard';
 if (root) {
   root.lang = t('zh-CN', 'en');
-  document.title = t('2027 个人看板', '2027 Personal Dashboard');
+  document.title = dashboardTitle;
 }
 
 export function switchLanguage() {

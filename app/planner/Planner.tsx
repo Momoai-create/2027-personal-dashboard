@@ -1,4 +1,4 @@
-import { en, t } from './locale';
+import { dashboardTitle, en, t } from './locale';
 ('use client');
 import {
   useEffect,
@@ -268,7 +268,7 @@ function ReminderWatcher() {
       toast(t('提醒 · ', 'Reminder · ') + text, () => go('today', now), t('查看', 'View'));
       if (journal.prefs.alerts && 'Notification' in window && Notification.permission === 'granted') {
         try {
-          const n = new Notification(t('四季手帐 · ', 'Personal Dashboard · ') + time, {
+          const n = new Notification(dashboardTitle + ' · ' + time, {
             body: text,
             tag: 'four-seasons-' + now + time,
           });
@@ -393,8 +393,7 @@ export default function Planner() {
   const motion = v.motion && !reduce;
   const { percent } = daily(journal, date);
   useEffect(() => {
-    if (mounted)
-      document.title = (home ? '' : pages[page][0] + ' · ') + t('2027 个人看板', '2027 Personal Dashboard');
+    if (mounted) document.title = (home ? '' : pages[page][0] + ' · ') + dashboardTitle;
   }, [home, page, mounted]);
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
@@ -447,7 +446,7 @@ export default function Planner() {
     return (
       <div className="opening">
         <div className="tiny-range" />
-        <h2>{t('四季手帐', '2027 Personal Dashboard')}</h2>
+        <h2>{dashboardTitle}</h2>
         {session.detail ? (
           <>
             <p>{session.detail}</p>
