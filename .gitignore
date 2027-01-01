@@ -9,6 +9,9 @@ __pycache__/
 *.log
 *.json.bak
 四季手帐-*.json
+dashboard-*.json
+four-seasons-planner*.html
+four-seasons-prompt*.txt
 .venv/
 .playwright-cli/
 local/
