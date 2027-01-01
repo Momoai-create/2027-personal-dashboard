@@ -241,3 +241,30 @@ test('切换角色时分别保留两套穿搭，拒绝无效角色', () => {
   journal.prefs.avatar = 'unknown';
   assert.equal(journalSchema.safeParse(journal).success, false);
 });
+
+test('English dates, weekdays and labels preserve the same daily progress and CNY amounts', () => {
+  const mod = { exports: {} };
+  const lang = { documentElement: { lang: 'zh-CN' }, title: '' };
+  const run = new Function(
+    'exports',
+    'module',
+    'require',
+    'document',
+    'location',
+    bundle.outputFiles[0].text,
+  );
+  run(mod.exports, mod, createRequire(import.meta.url), lang, { search: '?lang=en' });
+  const en = mod.exports;
+  const day = '2027-09-29';
+  assert.equal(lang.documentElement.lang, 'en');
+  assert.equal(en.pretty(day), 'September 29, 2027');
+  assert.equal(en.weekName(day), 'Wednesday');
+  assert.equal(en.monthName(day.slice(0, 7)), 'September 2027');
+  assert.equal(en.habitFrequency({ week: [3, 5] }), 'Wed, Fri');
+  assert.equal(en.money(120005), '¥1,200.05');
+  const journal = blank();
+  journal.entries.push(makeEntry('task', day, '散步'), makeEntry('task', day, 'Read'));
+  journal.entries[0].done.push(day);
+  assert.deepEqual(en.daily(journal, day), daily(journal, day));
+  assert.equal(en.journalSchema.parse(journal).entries[0].title, '散步');
+});
