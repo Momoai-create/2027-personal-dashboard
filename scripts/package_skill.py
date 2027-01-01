@@ -6,18 +6,21 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from create_planner import BASE, MARKER
+from create_planner import BASE, MARKER, english_version
 
 NAME = "four-seasons-planner"
-FILES = ("SKILL.md", "PROMPT.md", "index.html", "agents/openai.yaml", "scripts/create_planner.py")
+FILES = ("SKILL.md", "SKILL.en.md", "PROMPT.md", "PROMPT.en.md", "index.html",
+         "agents/openai.yaml", "scripts/create_planner.py")
 
 
 def main():
     parser = argparse.ArgumentParser(description="将空白手帐、提示词和 Skill 输出到新目录。")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if (BASE / "index.html").read_text(encoding="utf-8").count(MARKER) != 1:
+    html = (BASE / "index.html").read_text(encoding="utf-8")
+    if html.count(MARKER) != 1:
         parser.error("未找到空白模板。请先运行 npm run check。")
+    english = english_version(html)
     bundle = BytesIO()
     with ZipFile(bundle, "w") as archive:
         for filename in FILES:
@@ -31,6 +34,8 @@ def main():
     folder.mkdir(parents=True)
     for filename, data in {
         f"{NAME}.html": (BASE / "index.html").read_bytes(),
+        f"{NAME}-en.html": english.encode("utf-8"),
+        "four-seasons-prompt-en.txt": (BASE / "PROMPT.en.md").read_bytes(),
         "four-seasons-prompt.txt": (BASE / "PROMPT.md").read_bytes(),
         f"{NAME}-skill.zip": bundle.getvalue(),
         f"{NAME}.skill": bundle.getvalue(),
