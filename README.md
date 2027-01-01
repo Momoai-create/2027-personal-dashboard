@@ -1,6 +1,6 @@
 # 2027 Personal Dashboard
 
-**简体中文**　·　[English](README.en.md)
+**简体中文**　·　[English](README.en.md)　｜　[我的 X 主页 @momoai_daily](https://x.com/momoai_daily)
 
 我参考了 [Kamna Bhadoriya（@kamnaBhadoriya）在 X 上分享的 2027 年个人规划手帐](https://x.com/kamnaBhadoriya/status/2137885132271100277)。她把每天的进度画成了一条登山路。我在这个基础上做了一些改动，加上了四季和晨昏的变化，让登山者可以换角色、换衣服，还为手机单独画了一条竖屏山路。
 

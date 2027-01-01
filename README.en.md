@@ -1,6 +1,6 @@
 # 2027 Personal Dashboard
 
-[简体中文](README.md)　·　**English**
+[简体中文](README.md)　·　**English**　｜　[@momoai_daily on X](https://x.com/momoai_daily)
 
 I took inspiration from the [2027 planner that Kamna Bhadoriya (@kamnaBhadoriya) shared on X](https://x.com/kamnaBhadoriya/status/2137885132271100277). I kept her idea of a hiker climbing a mountain as you finish your daily tasks. For this version I added changing seasons and daylight, a choice of hikers and outfits, and a separate portrait trail for phones.
 
