@@ -177,8 +177,7 @@
       }
       id(view).setAttribute('aria-current', 'page');
       document.title = id('title').textContent + ' · ' + id(view).textContent;
-      id('detail').textContent =
-        (en ? 'Chinese interface' : '中文界面') + ' · 1080p · ' + (portrait ? '1.6×' : '2×');
+      id('detail').textContent = (en ? 'Chinese interface' : '中文界面') + ' · 1080p';
       id('download').href = file;
       video.setAttribute('aria-label', document.title);
       video.src = file + '#t=0.1';
