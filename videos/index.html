@@ -125,7 +125,8 @@
           flex-direction: column;
         }
         nav a {
-          padding: 7px 14px;
+          padding: 7px clamp(8px, 3vw, 14px);
+          font-size: clamp(0.82rem, 4vw, 0.94rem);
         }
         figure {
           margin: 14px 0;
@@ -144,7 +145,7 @@
       <header>
         <h1><img src="../public/favicon.svg" alt="" /><span id="title">2027 个人看板</span></h1>
         <nav>
-          <a id="desktop" href="?view=desktop">电脑横屏</a><a id="mobile" href="?view=mobile">手机竖屏</a>
+          <a id="desktop" href="?view=desktop">电脑横屏预览</a><a id="mobile" href="?view=mobile">手机竖屏预览</a>
         </nav>
       </header>
       <figure>
@@ -154,7 +155,7 @@
         <span id="detail"></span>
         <div><a id="download" download>下载视频</a><a id="open" href="../">打开看板 ↗</a></div>
       </footer>
-      <noscript><a href="desktop.mp4">横屏 / Desktop</a> · <a href="mobile.mp4">竖屏 / Mobile</a></noscript>
+      <noscript><a href="desktop.mp4">电脑横屏预览 / Desktop preview</a> · <a href="mobile.mp4">手机竖屏预览 / Mobile preview</a></noscript>
     </main>
     <script>
       const query = new URLSearchParams(location.search);
@@ -168,8 +169,8 @@
       if (en) {
         document.documentElement.lang = 'en';
         id('title').textContent = '2027 Personal Dashboard';
-        id('desktop').textContent = 'Desktop';
-        id('mobile').textContent = 'Mobile';
+        id('desktop').textContent = 'Desktop preview';
+        id('mobile').textContent = 'Mobile preview';
         id('download').textContent = 'Download video';
         id('open').textContent = 'Open dashboard ↗';
         id('open').href = '../?lang=en';
