@@ -1,8 +1,8 @@
 {
   "name": "four-seasons-planner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "自带四季插画、登山打卡和本地备份的中文手帐，支持电脑与手机。",
+  "description": "2027 个人看板 · A bilingual personal dashboard with seasonal mountain trails and local backups.",
   "type": "module",
   "engines": {
     "node": ">=22.13"
