@@ -4,17 +4,17 @@
 
 I took inspiration from the [2027 planner that Kamna Bhadoriya (@kamnaBhadoriya) shared on X](https://x.com/kamnaBhadoriya/status/2137885132271100277). I kept her idea of a hiker climbing a mountain as you finish your daily tasks. For this version I added changing seasons and daylight, a choice of hikers and outfits, and a separate portrait trail for phones.
 
-**[Open the dashboard](https://momoai-create.github.io/four-seasons-planner/?lang=en)**　·　[Download the offline version](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-en.html)　·　[Full build prompt](PROMPT.en.md)　·　[Download the Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip)
+**[Open the dashboard](https://momoai-create.github.io/2027-personal-dashboard/?lang=en)**　·　[Download the offline version](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-en.html)　·　[Full build prompt](PROMPT.en.md)　·　[Download the Skill](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-skill.zip)
 
 ## Watch the demos
 
-**[▶ Desktop preview](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)**　　**[▶ Mobile preview](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)**
+**[▶ Desktop preview](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=desktop&lang=en)**　　**[▶ Mobile preview](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=mobile&lang=en)**
 
 The two original 1080p recordings show the Chinese interface. The screenshots below show the English version. Select either image to play the corresponding recording.
 
-[![The desktop dashboard at dusk in spring. Two of five tasks are complete. Play the desktop demo.](assets/desktop-en.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop&lang=en)
+[![The desktop dashboard at dusk in spring. Two of five tasks are complete. Play the desktop demo.](assets/desktop-en.png)](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=desktop&lang=en)
 
-[![Four phone screens showing a spring evening, summer afternoon, autumn morning and winter night. Play the mobile demo.](assets/mobile-en.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile&lang=en)
+[![Four phone screens showing a spring evening, summer afternoon, autumn morning and winter night. Play the mobile demo.](assets/mobile-en.png)](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=mobile&lang=en)
 
 ## Try your first climb
 
@@ -32,13 +32,13 @@ The website, offline copies and other devices do not sync automatically. Before 
 
 ## Give this to Codex or Claude
 
-> Use the source and template at https://github.com/Momoai-create/four-seasons-planner and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
+> Use the source and template at https://github.com/Momoai-create/2027-personal-dashboard and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
 
-If your assistant cannot access GitHub, attach the [plain-text prompt](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-prompt-en.txt) and the [source archive](https://github.com/Momoai-create/four-seasons-planner/archive/refs/heads/main.zip).
+If your assistant cannot access GitHub, attach the [plain-text prompt](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-prompt-en.txt) and the [source archive](https://github.com/Momoai-create/2027-personal-dashboard/archive/refs/heads/main.zip).
 
 ## Generate a copy with the Skill
 
-[Download the Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip), unzip it and place the whole `four-seasons-planner` folder containing `SKILL.md` in `~/.codex/skills/`. Restart Codex and try this in a new conversation.
+[Download the Skill](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-skill.zip), unzip it and place the whole `four-seasons-planner` folder containing `SKILL.md` in `~/.codex/skills/`. Restart Codex and try this in a new conversation.
 
 > $four-seasons-planner Create my dashboard in English. Call me Alex, use the male hiker and start on an autumn evening. My word for the year is Focus. Give me a single HTML file.
 
