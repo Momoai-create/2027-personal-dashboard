@@ -1,20 +1,20 @@
-# 2027 个人看板
+# 2027 Personal Dashboard
 
 **简体中文**　·　[English](README.en.md)
 
 我参考了 [Kamna Bhadoriya（@kamnaBhadoriya）在 X 上分享的 2027 年个人规划手帐](https://x.com/kamnaBhadoriya/status/2137885132271100277)。她把每天的进度画成了一条登山路。我在这个基础上做了一些改动，加上了四季和晨昏的变化，让登山者可以换角色、换衣服，还为手机单独画了一条竖屏山路。
 
-**[打开看板](https://momoai-create.github.io/four-seasons-planner/)**　·　[下载离线版](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner.html)　·　[完整提示词](PROMPT.md)　·　[下载 Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip)
+**[打开看板](https://momoai-create.github.io/2027-personal-dashboard/)**　·　[下载离线版](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner.html)　·　[完整提示词](PROMPT.md)　·　[下载 Skill](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-skill.zip)
 
 ## 看演示
 
-**[▶ 电脑横屏预览](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop)**　　**[▶ 手机竖屏预览](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile)**
+**[▶ 电脑横屏预览](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=desktop)**　　**[▶ 手机竖屏预览](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=mobile)**
 
 两段都是 1080p 完整录屏。横屏可以看到山谷从黄昏变到夜晚，竖屏展示了登山打卡、记账、健康记录和愿景板。点下面的截图也能播放对应视频。
 
-[![电脑端的春日傍晚，今天的五件事已完成两件。点击观看横屏演示。](assets/desktop.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=desktop)
+[![电脑端的春日傍晚，今天的五件事已完成两件。点击观看横屏演示。](assets/desktop.png)](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=desktop)
 
-[![手机端的春日傍晚、夏日午后、秋日清晨和冬日星夜。点击观看竖屏演示。](assets/mobile.png)](https://momoai-create.github.io/four-seasons-planner/videos/?view=mobile)
+[![手机端的春日傍晚、夏日午后、秋日清晨和冬日星夜。点击观看竖屏演示。](assets/mobile.png)](https://momoai-create.github.io/2027-personal-dashboard/videos/?view=mobile)
 
 ## 第一次使用
 
@@ -22,7 +22,7 @@
 
 点山上的小人可以换装。山景跟着日期换季，光线跟着时间变化，也可以手动把画面留在喜欢的时刻。电脑上十个页面都在左侧。手机底栏向左滑，就能找到月度回顾、日历、年度和愿景板。
 
-首次打开和「手帐设置」里都可以切换中英文。想直接用英文，打开 [English dashboard](https://momoai-create.github.io/four-seasons-planner/?lang=en) 即可。切换语言不会改动已有记录。
+首次打开和「手帐设置」里都可以切换中英文。想直接用英文，打开 [English dashboard](https://momoai-create.github.io/2027-personal-dashboard/?lang=en) 即可。切换语言不会改动已有记录。
 
 ## 保存和换设备
 
@@ -32,15 +32,15 @@
 
 ## 发给 Codex 或者 Claude
 
-> 请直接复用 https://github.com/Momoai-create/four-seasons-planner 的源码和模板，按 PROMPT.md 制作我的 2027 个人看板，保留电脑版和手机版、四季晨昏、角色换装、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
+> 请直接复用 https://github.com/Momoai-create/2027-personal-dashboard 的源码和模板，按 PROMPT.md 制作我的 2027 Personal Dashboard，保留电脑版和手机版、四季晨昏、角色换装、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
 
-如果对话里打不开 GitHub，可以上传[完整提示词](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-prompt.txt)和[源码压缩包](https://github.com/Momoai-create/four-seasons-planner/archive/refs/heads/main.zip)。
+如果对话里打不开 GitHub，可以上传[完整提示词](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-prompt.txt)和[源码压缩包](https://github.com/Momoai-create/2027-personal-dashboard/archive/refs/heads/main.zip)。
 
 ## 用 Skill 生成自己的看板
 
-[下载 Skill](https://github.com/Momoai-create/four-seasons-planner/releases/latest/download/four-seasons-planner-skill.zip)，解压后将含有 `SKILL.md` 的整个 `four-seasons-planner` 文件夹放进 `~/.codex/skills/`。重启 Codex 后，在新对话里输入这句话。
+[下载 Skill](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-skill.zip)，解压后将含有 `SKILL.md` 的整个 `four-seasons-planner` 文件夹放进 `~/.codex/skills/`。重启 Codex 后，在新对话里输入这句话。
 
-> $four-seasons-planner 帮我做一份小满的 2027 个人看板，选女生，默认打开秋天的傍晚，年度关键词是「从容」，给我单文件 HTML。
+> $four-seasons-planner 帮我做一份小满的 2027 Personal Dashboard，选女生，默认打开秋天的傍晚，年度关键词是「从容」，给我单文件 HTML。
 
 生成脚本只需要 Python 3.9 或更高版本。也可以在仓库根目录运行下面的命令。生成英文版时，把 `--lang zh` 换成 `--lang en`。其他选项见 [Skill 使用说明](SKILL.md)。
 
