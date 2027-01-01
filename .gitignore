@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.env*
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.zip
+*.skill
+*.log
+*.json.bak
+四季手帐-*.json
+.venv/
+.playwright-cli/
+local/

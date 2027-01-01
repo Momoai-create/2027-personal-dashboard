@@ -1,0 +1,687 @@
+/* The narrow portrait keeps the summit over the trail instead of cropping the desktop valley. */
+.planner[data-season] {
+  --p-sky: #f0d3d9;
+  --p-mid: #f8e3df;
+  --p-haze: #faefdf;
+  --p-glow: #fff6ce;
+  --p-sun: #fbebb7;
+  --p-cloud: #fffaf9;
+  --p-light: none;
+  --p-ridge: #b890a5;
+  --p-shadow: #907685;
+  --p-far: #dec0c9;
+  --p-slope: #ebcfcb;
+  --p-base: #d7b7ad;
+  --p-facet: #d3aab2;
+  --p-snow: #fffdf2;
+  --p-ice: #e8d4d8;
+  --p-fog: #e7dcc1;
+  --p-field: #bbc493;
+  --p-lawn: #aab37c;
+  --p-grass: #8c9862;
+  --p-trunk: #513d36;
+  --p-pine: #4d572e;
+  --p-pine-light: #626938;
+  --p-trail: #a53247;
+  --p-flower: #dfa9b0;
+  --p-accent: #595f35;
+  --p-ink: #25212a;
+  --p-controls: rgba(58, 45, 47, 0.65);
+}
+.planner[data-season='summer'] {
+  --p-sky: #abdadb;
+  --p-mid: #d3e8df;
+  --p-haze: #ffeaba;
+  --p-sun: #ffe5a0;
+  --p-ridge: #6496a6;
+  --p-shadow: #4d7982;
+  --p-far: #a9c2c8;
+  --p-slope: #bbd0cc;
+  --p-base: #9dbbb6;
+  --p-facet: #87aaa8;
+  --p-snow: #fcfff2;
+  --p-ice: #cce3e1;
+  --p-fog: #e4dfb4;
+  --p-field: #a2c98b;
+  --p-lawn: #89b372;
+  --p-grass: #619364;
+  --p-pine: #214f42;
+  --p-pine-light: #38745b;
+  --p-trail: #bc5a36;
+  --p-accent: #285548;
+  --p-controls: #244745ab;
+  --p-flower: #f2cb8f;
+}
+.planner[data-season='autumn'] {
+  --p-sky: #edb1a0;
+  --p-mid: #ffcfac;
+  --p-haze: #ffedbd;
+  --p-sun: #ffe49c;
+  --p-ridge: #ae6c74;
+  --p-shadow: #804d64;
+  --p-far: #dfafa2;
+  --p-slope: #efc1a1;
+  --p-base: #c98a68;
+  --p-facet: #d78d75;
+  --p-snow: #fff5df;
+  --p-ice: #f0cebc;
+  --p-fog: #f7d599;
+  --p-field: #dfb762;
+  --p-lawn: #d69e50;
+  --p-grass: #ba784e;
+  --p-pine: #6a412c;
+  --p-pine-light: #865630;
+  --p-trail: #962d32;
+  --p-accent: #763d2c;
+  --p-controls: #5c392ead;
+  --p-flower: #f0ac79;
+}
+.planner[data-season='winter'] {
+  --p-sky: #e9cada;
+  --p-mid: #f5dfe2;
+  --p-haze: #fbecda;
+  --p-sun: #ffe7b3;
+  --p-ridge: #a896bd;
+  --p-shadow: #796e95;
+  --p-far: #d7c6d6;
+  --p-slope: #e4dbe5;
+  --p-base: #b8b6d1;
+  --p-facet: #c1b0cf;
+  --p-snow: #fffefa;
+  --p-ice: #e6e3f5;
+  --p-fog: #dae3f1;
+  --p-field: #e1e7f1;
+  --p-lawn: #c5d3e4;
+  --p-grass: #9aacc4;
+  --p-pine: #424666;
+  --p-pine-light: #5a6588;
+  --p-trail: #b23759;
+  --p-accent: #494362;
+  --p-controls: #473444a8;
+  --p-flower: #e1bace;
+}
+.planner[data-season][data-period='morning'] {
+  --p-sky: color-mix(in srgb, var(--sky-a) 39%, #fff1dc);
+  --p-mid: color-mix(in srgb, var(--sky-b) 38%, #fff6e9);
+  --p-haze: #fff2d9;
+  --p-light: saturate(0.93) brightness(1.035);
+}
+.planner[data-season][data-period='day'] {
+  --p-sky: color-mix(in srgb, var(--sky-a) 32%, #b4dff8);
+  --p-mid: color-mix(in srgb, var(--sky-b) 23%, #e3f4ff);
+  --p-haze: color-mix(in srgb, var(--sky-c) 40%, #fdf8ee);
+  --p-light: saturate(1.08) brightness(1.026);
+}
+.planner[data-season][data-period='night'] {
+  --p-sky: color-mix(in srgb, var(--peak-deep) 27%, #181931);
+  --p-mid: color-mix(in srgb, var(--sky-a) 28%, #35345e);
+  --p-haze: color-mix(in srgb, var(--sky-c) 43%, #555177);
+  --p-glow: #c1c6fd;
+  --p-ink: #fff9fc;
+  --p-controls: #0e10277a;
+  --p-light: brightness(0.65) saturate(0.87);
+  --p-flower: #7a577c;
+  --p-trail: #f68d8b;
+}
+
+@keyframes phone-cloud {
+  to {
+    transform: translateX(12px);
+  }
+}
+.phone-cloud {
+  animation: phone-cloud 12s ease-in-out alternate infinite;
+}
+.lower-cloud {
+  animation-direction: alternate-reverse;
+  animation-duration: 18s;
+}
+.walker.faces-left .hiker {
+  scale: -1 1;
+}
+.phone-tools,
+.phone-dock {
+  display: none;
+}
+@media (max-width: 610px) {
+  .planner[data-season] {
+    --gutter: clamp(14px, 4.1vw, 22px);
+    --safe-floor: env(safe-area-inset-bottom, 0px);
+    --bar-h: calc(69px + var(--safe-floor));
+    --bar-y: max(calc(env(safe-area-inset-top, 0px) + 11px), clamp(15px, calc(21svh - 36vw), 42px));
+    --scene-top: calc(var(--bar-y) + clamp(151px, 40.5vw, 188px));
+    --scene-h: clamp(316px, calc(100svh - var(--scene-top) - var(--bar-h) - 8px), min(162vw, 790px));
+    --stats-h: clamp(35px, calc(var(--scene-h) * 0.088), 43px);
+    --stats-bottom: clamp(2px, calc(var(--scene-h) * 0.058 - 17px), 11px);
+    --hero: calc(var(--scene-top) + var(--scene-h));
+    --scene-w: 100%;
+    --scene-x: 50%;
+  }
+  .planner .layout {
+    width: calc(100% - 2 * var(--gutter));
+  }
+  .planner .layout .main {
+    padding-bottom: calc(var(--bar-h) + 24px);
+  }
+  .planner.home .garden-home {
+    background:
+      linear-gradient(180deg, var(--p-grass) 0 var(--hero), transparent calc(var(--hero) + 246px)),
+      linear-gradient(143deg, var(--mist), var(--base));
+  }
+  .planner.home[data-period='night'] .garden-home {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--p-grass) 65%, black) 0 var(--hero),
+      var(--base) calc(var(--hero) + 242px)
+    );
+  }
+  .planner.home .world-frame {
+    background: var(--p-sky);
+    height: var(--hero);
+  }
+  .planner.home .world {
+    height: var(--scene-h);
+    container-type: size;
+    container-name: phone-scene;
+  }
+  .planner.home .garden-home > svg {
+    top: calc(var(--hero) - 37px);
+  }
+  .planner.home .main .hero {
+    height: calc(var(--hero) + 84px);
+    padding-top: 0;
+    display: block;
+  }
+  .planner.home .hero .intro {
+    color: var(--p-ink);
+    padding-top: calc(var(--bar-y) + 63px);
+    width: 100%;
+  }
+  .planner.home .intro .daynav {
+    width: fit-content;
+    gap: 6px;
+    margin: 0 0 0 -8px;
+    height: 39px;
+  }
+  .planner.home .intro .daynav .date-txt {
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(0.92rem, 4.1vw, 1.14rem);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .planner.home .intro .daynav .date-txt span {
+    display: inline;
+  }
+  .planner.home .intro .daynav .icon {
+    width: 35px;
+    height: 42px;
+  }
+  .planner.home .intro .daynav .icon svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 2.6;
+  }
+  .planner.home .hero .intro h1 {
+    margin: 5px 0 0;
+    display: flex;
+    gap: 0.2em;
+    align-items: baseline;
+    color: inherit;
+    font-family: Fraunces, 'Songti SC', serif;
+    font-weight: 500;
+    font-size: clamp(1.63rem, 8.16vw, 2.83rem);
+    letter-spacing: -0.032em;
+    line-height: 1.26;
+  }
+  .planner.home .hero .intro h1 i {
+    font-size: 1em;
+    flex: none;
+    white-space: nowrap;
+  }
+  .planner.home .hero .intro h1:has(.greeting-mid) {
+    font-size: clamp(1.6rem, 7.96vw, 2.77rem);
+  }
+  .planner.home .hero .intro h1:has(.greeting-long) {
+    font-size: clamp(1.45rem, 7.29vw, 2.48rem);
+  }
+  .planner.home .hero .intro h1.wide-name {
+    font-size: clamp(1.32rem, 6.5vw, 2.27rem);
+  }
+  .planner.home .intro h1 .name {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-bottom: 1px;
+  }
+  .planner.home .intro .motto {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 1px 0 0;
+    padding: 0;
+    width: fit-content;
+    max-width: 100%;
+    gap: 7px;
+  }
+  .planner.home .intro .motto span {
+    font-size: clamp(0.88rem, 3.92vw, 1.09rem);
+    font-weight: 500;
+  }
+  .planner.home .intro .motto em {
+    color: inherit;
+    font-size: clamp(1.04rem, 4.6vw, 1.26rem);
+    font-style: normal;
+    line-height: 1.4;
+    max-width: 100%;
+  }
+  .planner.home .intro .motto svg {
+    margin-left: 4px;
+    width: 16px;
+    height: 16px;
+    opacity: 0.82;
+  }
+  .planner.home .hero .stats {
+    position: absolute;
+    display: flex;
+    top: calc(var(--hero) - var(--stats-h) - var(--stats-bottom));
+    left: 0;
+    right: 0;
+    width: 100%;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .planner.home .hero .stats .stat-strip {
+    position: static;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: var(--stats-h);
+  }
+  .planner.home .hero .stats .stat-strip span.glass {
+    border: 1.2px solid #ffffffdb;
+    background: #fffef5a0;
+    box-shadow: 0 3px 16px #2922320d;
+    flex: 0 1 auto;
+    padding: 8px clamp(11px, 4.24vw, 20px);
+    min-height: var(--stats-h);
+    gap: 4px;
+    font-size: clamp(0.9rem, 3.86vw, 1.08rem);
+    display: inline-flex;
+    font-weight: 500;
+    letter-spacing: 0.006em;
+  }
+  .planner.home .hero .stats .stat-strip span.glass svg {
+    display: block;
+    height: 17px;
+    width: 17px;
+  }
+  .planner.home .hero .stats .stat-strip.crowded span.glass {
+    font-size: 0.86rem;
+    padding-inline: 10px;
+    gap: 3px;
+  }
+  .planner.home .hero .stats .stat-strip.crowded .streak-text {
+    display: none;
+  }
+  .planner.home .hero .stats .stat-strip b {
+    font-weight: 750;
+  }
+  .planner.home .hero .stats .progress-card {
+    position: static;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 72px;
+    gap: 12px;
+    padding: 9px 16px;
+    border-radius: 22px;
+    background: #ffffff91;
+  }
+  .planner.home .hero .stats .progress-card .ring {
+    --ring: 48px;
+  }
+  .planner.home .hero .stats .progress-card b {
+    font-size: 0.96rem;
+  }
+  .planner.home .hero .stats .progress-card .ring b {
+    font-size: 0.83rem;
+  }
+  .planner.home .hero .stats .progress-card small {
+    display: block;
+    font-size: 0.86rem;
+  }
+  .planner.home .world .walker {
+    width: clamp(36px, min(11.8vw, 8svh), 50px);
+    margin-left: 0;
+    transform: translate(-50%, -95.5%);
+  }
+  .planner.home .world .walker:active {
+    transform: translate(-50%, -95.5%) scale(0.975);
+  }
+  .planner.home .world .walker .hiker {
+    filter: none;
+  }
+  .portrait-art .phone-luminary,
+  .portrait-art .trail-dot,
+  .portrait-art .phone-cloud use {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(var(--round, 1));
+  }
+  @container phone-scene (max-height: 508px) {
+    .planner.home .world .walker.near-peak .speech {
+      bottom: 52%;
+      left: calc(100% + 10px);
+    }
+    .planner.home .world .walker.near-peak .speech:after {
+      left: -3px;
+      bottom: calc(50% - 4px);
+    }
+  }
+  .planner.home .world .walker .speech {
+    bottom: calc(100% + 1px);
+    padding: 3px 10px;
+    font-size: clamp(0.77rem, 3.4vw, 0.97rem);
+    font-weight: 800;
+    letter-spacing: 0;
+    color: #282633;
+    background: #fffffdfa;
+    box-shadow: 0 2px 9px #33233e0c;
+  }
+  .planner.home .world .walker .speech:after {
+    width: 8px;
+    height: 8px;
+    bottom: -3px;
+  }
+  .planner.home .world .walker.summit .speech {
+    background: var(--p-accent);
+    color: #fff;
+  }
+  .planner.home .world .walker.summit {
+    margin-left: -10px;
+  }
+  .planner.home .world .walker.summit .speech:after {
+    left: calc(50% - 4px);
+  }
+
+  .planner .phone-tools {
+    position: absolute;
+    top: var(--bar-y);
+    left: 0;
+    right: 0;
+    z-index: 4;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phone-back,
+  .phone-capsule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 43px;
+    color: #fff;
+    background: var(--p-controls);
+    border: 1px solid #ffffff26;
+    border-radius: 42px;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(19px);
+    backdrop-filter: blur(19px);
+    box-shadow: 0 4px 13px #39243e08;
+  }
+  .phone-back {
+    width: 43px;
+    padding-right: 2px;
+  }
+  .phone-capsule {
+    padding: 0 2px;
+  }
+  .phone-capsule button {
+    height: 43px;
+    width: 48px;
+    border-radius: 24px;
+  }
+  .phone-capsule button:active {
+    background: #ffffff22;
+  }
+  .phone-capsule svg.lucide {
+    stroke-width: 1.7;
+  }
+  .phone-capsule button:last-child svg {
+    stroke-width: 2.35;
+  }
+  .phone-capsule button:focus-visible,
+  .phone-back:focus-visible {
+    outline-color: white;
+    outline-offset: -4px;
+  }
+  .planner .phone-dock {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9;
+    height: var(--bar-h);
+    padding: 6px 4px calc(8px + var(--safe-floor));
+    gap: 0;
+    background: #fffcfafb;
+    border-top: 1px solid #fff;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 -4px 20px #2219310c;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    overscroll-behavior-inline: contain;
+    pointer-events: auto;
+  }
+  .phone-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .phone-dock button {
+    flex: 0 0 calc(100% / 6);
+    max-width: calc(100% / 6);
+    min-width: 0;
+    padding: 0;
+    border-radius: 17px;
+    gap: 3px;
+    flex-direction: column;
+    color: #201e20;
+    font-size: clamp(0.7rem, 3vw, 0.78rem);
+    font-weight: 500;
+    line-height: 1.35;
+    scroll-snap-align: start;
+    white-space: nowrap;
+  }
+  .phone-dock button[aria-current='page'] {
+    background: var(--p-accent);
+    color: #fff;
+  }
+  .phone-dock button:focus-visible {
+    outline-offset: -3px;
+  }
+  .phone-dock button:active {
+    box-shadow: inset 0 0 0 100px #83637917;
+  }
+  .phone-dock button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .planner.inside {
+    --bar-y: max(14px, calc(env(safe-area-inset-top, 0px) + 9px));
+  }
+  .planner.inside .main .page-heading {
+    padding-top: calc(var(--bar-y) + 101px);
+  }
+  .planner.inside .page-heading .stat-strip {
+    top: calc(var(--bar-y) + 58px);
+    gap: 5px;
+  }
+  .planner.inside .head-right .primary {
+    top: calc(var(--bar-y) + 106px);
+  }
+  .planner .phone-menu .year-logo {
+    height: 40px;
+    padding: 0;
+  }
+  .planner .phone-menu .year-logo svg {
+    width: 56px;
+  }
+  .phone-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .phone-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .phone-shortcuts button {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 64px;
+    font-size: 0.9rem;
+    border-radius: 15px;
+  }
+  .phone-shortcuts button:active {
+    background: #0001;
+  }
+  .phone-weather {
+    display: grid;
+    gap: 15px;
+  }
+  .phone-modes {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .phone-weather strong {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .phone-weather .light-modes button {
+    height: 40px;
+    width: clamp(33px, 9vw, 44px);
+  }
+  .phone-weather .light-modes button:first-child {
+    width: 47px;
+  }
+  .phone-weather .light-modes {
+    background: #fff9;
+    box-shadow: none;
+  }
+  .phone-settings {
+    padding-inline: 3px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .phone-settings .save-state {
+    font-size: 0.87rem;
+  }
+  .phone-settings .chip {
+    font-size: 0.9rem;
+    padding: 8px 11px;
+  }
+  .planner .main input:not([type='checkbox']),
+  .planner .main select,
+  .planner .main textarea,
+  .planner .sheet .field input:not([type='checkbox']),
+  .planner .sheet .field textarea,
+  .planner .sheet select {
+    font-size: 16px;
+  }
+  .planner .toast,
+  .planner .status-alert {
+    bottom: calc(var(--bar-h) + 10px);
+  }
+  .planner .main .page-heading .stat-strip.crowded span.glass {
+    font-size: 0.78rem;
+    gap: 2px;
+    padding-inline: 7px;
+  }
+  .planner .main .page-heading .stat-strip.crowded .streak-text {
+    display: none;
+  }
+  .planner .sheet .outfit .hiker {
+    height: min(16svh, 118px);
+  }
+}
+@media (max-width: 360px) {
+  .planner.home .hero .stats .stat-strip span.glass {
+    font-size: 0.82rem;
+    gap: 3px;
+    padding-inline: 9px;
+  }
+  .planner.home .hero .stats .stat-strip.crowded span.glass {
+    font-size: 0.77rem;
+    padding-inline: 6px;
+    gap: 2px;
+  }
+  .planner.home .hero .stats .stat-strip.crowded span.glass svg {
+    width: 13px;
+  }
+  .planner.home .hero .stats .stat-strip {
+    gap: 4px;
+  }
+  .phone-dock button:nth-child(7) span {
+    letter-spacing: -0.025em;
+  }
+  .phone-menu .phone-shortcuts button {
+    font-size: 0.82rem;
+  }
+  .phone-settings .chip {
+    font-size: 0.84rem;
+    padding: 8px 9px;
+  }
+  .phone-weather .light-modes button {
+    width: 32px;
+  }
+}
+@media (max-width: 610px) and (max-height: 720px) {
+  .planner.home .intro .daynav {
+    height: 34px;
+  }
+  .planner.home .hero .intro {
+    padding-top: calc(var(--bar-y) + 52px);
+  }
+  .planner.home .hero .intro h1 {
+    margin-top: 1px;
+  }
+  .planner.home .world .walker {
+    width: clamp(33px, 5.6svh, 41px);
+  }
+  .planner.home .world .walker .speech {
+    font-size: 0.75rem;
+  }
+}
+
+.share-day > svg {
+  width: min(100%, 32svh);
+  height: auto;
+  border-radius: 18px;
+  margin: 0 auto;
+  display: block;
+  box-shadow: 0 3px 24px #36233316;
+}
+.share-day > p {
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.share-day .phone-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}

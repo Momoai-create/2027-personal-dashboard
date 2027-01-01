@@ -1,0 +1,4 @@
+interface:
+  display_name: "四季手帐"
+  short_description: "生成会随季节换装的个人手帐，支持手机、电脑和离线打卡备份"
+  default_prompt: "请用 $four-seasons-planner 为我做一份能离线使用的中文四季手帐，让我第一次打开时选择昵称和登山角色。"

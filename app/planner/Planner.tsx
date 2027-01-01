@@ -1,0 +1,527 @@
+'use client';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import {
+  ChevronDown,
+  CircleCheck,
+  Menu,
+  MessagesSquare,
+  Search,
+  Settings2,
+  Plus,
+  X,
+  AlertCircle,
+} from 'lucide-react';
+import { Scene, Garden } from './Scene';
+import { Welcome } from './Profile';
+import { PhoneNavigation } from './PhoneNavigation';
+import { usePortrait } from './PortraitScene';
+import { due, overview, daily } from './logic';
+import { today, clampDay, periodAt, planningYear, seasonAt, timeNow, seasonNames, isDate } from './dates';
+import { type Edit, type Preferences } from './schema';
+import {
+  PlannerContext,
+  Confirm,
+  Dialog,
+  usePlan,
+  IconButton,
+  navItems,
+  pages,
+  type Sheet,
+  type Page,
+} from './ui';
+import { Vault } from './vault';
+import {
+  SeasonSwitch,
+  Settings,
+  YearPicker,
+  DataSettings,
+  seasonGlyph,
+  statusNames,
+  Wardrobe,
+} from './Settings';
+import Today from './Today';
+import { OtherPage, Assistant } from './Views';
+import { EntryForm } from './Entries';
+
+const digits = [
+  '01110 10001 10011 10101 11001 10001 01110',
+  '00100 01100 00100 00100 00100 00100 01110',
+  '01110 10001 00001 00110 01000 10000 11111',
+  '11110 00001 00001 01110 00001 00001 11110',
+  '00010 00110 01010 10010 11111 00010 00010',
+  '11111 10000 10000 11110 00001 00001 11110',
+  '01110 10000 10000 11110 10001 10001 01110',
+  '11111 00001 00010 00010 00100 01000 01000',
+  '01110 10001 10001 01110 10001 10001 01110',
+  '01110 10001 10001 01111 00001 00001 01110',
+];
+digits[0] = '00100 01010 10001 10001 10001 01010 00100';
+function YearLogo() {
+  const { year, open } = usePlan();
+  const d = String(year)
+    .split('')
+    .map((n, i) =>
+      digits[+n]
+        .split(' ')
+        .map((row, y) =>
+          row
+            .split('')
+            .map((v, x) => (v === '1' ? 'M' + (i * 42 + x * 7.2) + ' ' + y * 7.2 + 'h5.7v5.7h-5.7Z' : ''))
+            .join(''),
+        )
+        .join(''),
+    )
+    .join('');
+  return (
+    <button
+      className="year-logo"
+      aria-label={year + ' 年，选择计划年份'}
+      title="选择计划年份"
+      onClick={() => open('选择计划年份', <YearPicker />)}
+    >
+      <svg viewBox="0 0 162 50" aria-hidden="true">
+        <path d={d} fill="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
+function Nav({ mobile = false }: { mobile?: boolean }) {
+  const { go, page } = usePlan();
+  return (
+    <nav className={'nav' + (mobile ? ' popnav' : '')} aria-label="手帐页面">
+      {navItems.map((p) => {
+        const [title, Icon] = pages[p];
+        return (
+          <a
+            key={p}
+            href={'#' + p}
+            aria-current={page === p ? 'page' : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              go(p, p === 'today' ? today() : undefined);
+            }}
+          >
+            <Icon size={19} />
+            <span>{title}</span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+function SaveStatus() {
+  const { session, open } = usePlan();
+  const ok = session.status === 'local';
+  return (
+    <button
+      className={'save-state ' + (!ok ? 'caution' : '')}
+      onClick={() => open('数据与备份', <DataSettings />)}
+    >
+      {!ok && <AlertCircle size={16} />}
+      {statusNames[session.status]}
+    </button>
+  );
+}
+function NavPanel() {
+  const { open } = usePlan();
+  return (
+    <div className="stack">
+      <Nav mobile />
+      <div className="inset">
+        <SeasonSwitch />
+      </div>
+      <div className="row between">
+        <SaveStatus />
+        <button className="chip" onClick={() => open('手帐设置', <Settings />)}>
+          <Settings2 size={17} />
+          设置
+        </button>
+      </div>
+    </div>
+  );
+}
+function Navigation() {
+  const { open, season, page, go, date } = usePlan();
+  const showSettings = () => open('手帐设置', <Settings />);
+  const showAll = () => open('我的手帐', <NavPanel />);
+  const Glyph = seasonGlyph[season];
+  const portrait = usePortrait();
+  if (portrait) return <PhoneNavigation status={<SaveStatus />} yearLogo={<YearLogo />} all={showAll} />;
+  return (
+    <>
+      <aside className="glass sidebar">
+        <YearLogo />
+        <Nav />
+        <div className="sidebottom">
+          <SeasonSwitch mini />
+          <div className="row between sidefoot">
+            <SaveStatus />
+            <IconButton title="手帐设置" icon={Settings2} onClick={showSettings} />
+          </div>
+        </div>
+      </aside>
+      <div className="mobile-bar">
+        <YearLogo />
+        <div className="row tight">
+          <button
+            className="mini-season"
+            onClick={() =>
+              open(
+                '四季与换装',
+                <div className="stack">
+                  <SeasonSwitch />
+                  <button className="light" onClick={() => open('换装', <Wardrobe />)}>
+                    角色换装
+                  </button>
+                  <button className="chip" onClick={showSettings}>
+                    手帐设置
+                  </button>
+                </div>,
+              )
+            }
+          >
+            <Glyph size={16} />
+            {seasonNames[season]}季<ChevronDown size={14} />
+          </button>
+          <IconButton title="搜索手帐" icon={Search} onClick={() => open('手帐助手', <Assistant />)} />
+          <IconButton icon={Settings2} title="手帐设置" onClick={showSettings} />
+        </div>
+      </div>
+      <nav className="mobile-dock" aria-label="快捷导航">
+        {(['today', 'journey', 'add', 'calendar', 'menu'] as const).map((n) => {
+          const [label, Icon] =
+            n === 'add' ? (['添加', Plus] as const) : n === 'menu' ? (['全部', Menu] as const) : pages[n];
+          const active = n === page || (n === 'menu' && !['today', 'journey', 'calendar'].includes(page));
+          return (
+            <button
+              key={n}
+              aria-label={label}
+              aria-current={active ? 'page' : undefined}
+              onClick={() =>
+                n === 'menu'
+                  ? showAll()
+                  : n === 'add'
+                    ? open('添加安排', <EntryForm day={date} kind="task" />)
+                    : go(n, n === 'today' ? today() : undefined)
+              }
+            >
+              <Icon size={22} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+const locationFromURL = () => {
+  const [p, d] = location.hash.slice(1).split('/');
+  return {
+    page: navItems.includes(p as Page) ? (p as Page) : ('today' as Page),
+    date: d && isDate(d) ? d : today(),
+  };
+};
+type Toast = { message: string; action?: () => void; verb?: string };
+function ReminderWatcher() {
+  const { journal, toast, go } = usePlan();
+  const delivered = useRef(new Set<string>());
+  const lastCheck = useRef({ day: today(), time: timeNow() });
+  useEffect(() => {
+    function tick() {
+      const now = today(),
+        time = timeNow();
+      const since = lastCheck.current.day === now ? lastCheck.current.time : '00:00';
+      lastCheck.current = { day: now, time };
+      const dueNow = journal.entries.filter(
+        (e) =>
+          e.kind === 'reminder' &&
+          !!e.time &&
+          (e.time === time || (e.time > since && e.time <= time)) &&
+          due(e, now) &&
+          !e.done.includes(now) &&
+          !delivered.current.has(e.id + now + e.time),
+      );
+      if (!dueNow.length) return;
+      const text = dueNow.map((s) => s.title).join('、');
+      dueNow.forEach((e) => delivered.current.add(e.id + now + e.time));
+      toast('提醒 · ' + text, () => go('today', now), '查看');
+      if (journal.prefs.alerts && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification('四季手帐 · ' + time, { body: text, tag: 'four-seasons-' + now + time });
+          n.onclick = () => {
+            window.focus();
+            go('today', now);
+            n.close();
+          };
+        } catch {}
+      }
+    }
+    tick();
+    const timer = setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [journal, toast, go]);
+  return null;
+}
+
+export default function Planner() {
+  const vault = useMemo(() => new Vault(), []);
+  const session = useSyncExternalStore(vault.subscribe, vault.snapshot, vault.initial);
+  const journal = session.data;
+  const [mounted, setMounted] = useState(false);
+  const [page, setPage] = useState<Page>('today');
+  const [date, setDay] = useState(today);
+  const [clock, setClock] = useState({ now: '', hour: 18 });
+  const now = clock.now,
+    hour = clock.hour;
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [notice, setNotice] = useState<Toast | null>(null);
+  const [reduce, setReduce] = useState(false);
+  const seq = useRef(0);
+  const open = useCallback(
+    (title: string, body: ReactNode, wide = false) => setSheet({ title, body, wide, key: ++seq.current }),
+    [],
+  );
+  const close = useCallback(() => setSheet(null), []);
+  const confirm = useCallback(
+    (title: string, msg: string, act: () => void, verb = '删除') =>
+      open(title, <Confirm message={msg} action={act} verb={verb} />),
+    [open],
+  );
+  const toast = useCallback(
+    (message: string, action?: () => void, verb?: string) => setNotice({ message, action, verb }),
+    [],
+  );
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), notice.action ? 6500 : 2350);
+    return () => clearTimeout(t);
+  }, [notice]);
+  useEffect(() => {
+    const read = () => {
+      const loc = locationFromURL();
+      setDay(loc.date);
+      setPage(loc.page);
+      setSheet(null);
+      window.scrollTo(0, 0);
+    };
+    read();
+    setMounted(true);
+    const motion = matchMedia('(prefers-reduced-motion: reduce)'),
+      readMotion = () => setReduce(motion.matches);
+    readMotion();
+    motion.addEventListener('change', readMotion);
+    let last = today();
+    function update() {
+      const current = today();
+      setClock({ now: current, hour: new Date().getHours() });
+      if (last !== current) {
+        const old = last;
+        setDay((d) => (d === old ? current : d));
+        last = current;
+      }
+    }
+    update();
+    const timer = setInterval(update, 35000);
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('hashchange', read);
+    const unsub = vault.start();
+    return () => {
+      window.removeEventListener('hashchange', read);
+      document.removeEventListener('visibilitychange', update);
+      motion.removeEventListener('change', readMotion);
+      clearInterval(timer);
+      unsub();
+    };
+  }, [vault]);
+  const go = useCallback(
+    (next: Page, d?: string) => {
+      close();
+      const day = clampDay(d || date);
+      setDay(day);
+      setPage(next);
+      const url = '#' + next + (day === today() ? '' : '/' + day);
+      if (location.hash !== url) history.pushState({ fromJournal: true }, '', url);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    },
+    [date, close],
+  );
+  const setDate = useCallback(
+    (d: string) => {
+      if (!isDate(d)) return;
+      setDay(d);
+      history.replaceState(history.state, '', '#' + page + (d === today() ? '' : '/' + d));
+    },
+    [page],
+  );
+  const v = journal.prefs;
+  const year = v.year || Math.min(2199, planningYear(date));
+  const stats = useMemo(() => overview(journal, now), [journal, now]);
+  const season = v.season === 'auto' ? seasonAt(date) : v.season;
+  const avatar = v.avatar ?? 'female';
+  const chosenOutfit = avatar === 'male' ? v.maleOutfit : v.outfit;
+  const outfit = chosenOutfit === 'auto' ? season : chosenOutfit;
+  const period = v.period === 'auto' ? periodAt(hour) : v.period;
+  const home = page === 'today';
+  const motion = v.motion && !reduce;
+  const { percent } = daily(journal, date);
+  useEffect(() => {
+    if (mounted) document.title = pages[page][0] + ' · ' + v.name + ' 的四季手帐';
+  }, [v.name, page, mounted]);
+  useEffect(() => {
+    function keydown(e: KeyboardEvent) {
+      if (v.avatar && !sheet && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        open('手帐助手', <Assistant />);
+      }
+    }
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [sheet, open, v.avatar]);
+  const edit = useCallback(
+    (fn: Edit, message?: string, undo = false) => {
+      try {
+        const prev = vault.snapshot().data;
+        vault.edit(fn);
+        const after = vault.snapshot().data;
+        if (message) {
+          const revert = () => {
+            if (vault.snapshot().data !== after) {
+              toast('之后有新修改，已保留最新记录。');
+              return;
+            }
+            vault.edit((d) => Object.assign(d, prev));
+            toast('已撤销');
+          };
+          toast(message, undo ? revert : undefined, '撤销');
+        }
+        return true;
+      } catch (e) {
+        toast(e instanceof Error ? e.message : '请检查输入内容');
+        return false;
+      }
+    },
+    [vault, toast],
+  );
+  const prefs = useCallback(
+    (p: Partial<Preferences>, message?: string) => {
+      edit((d) => Object.assign(d.prefs, p), message);
+    },
+    [edit],
+  );
+
+  if (!mounted || !session.ready)
+    return (
+      <div className="opening">
+        <div className="tiny-range" />
+        <h2>四季手帐</h2>
+        {session.detail ? (
+          <>
+            <p>{session.detail}</p>
+            <button className="primary" onClick={() => location.reload()}>
+              重新打开
+            </button>
+          </>
+        ) : (
+          <p>正在打开手帐…</p>
+        )}
+      </div>
+    );
+  return (
+    <PlannerContext.Provider
+      value={{
+        vault,
+        journal,
+        session,
+        year,
+        stats,
+        date,
+        now,
+        hour,
+        season,
+        period,
+        outfit,
+        page,
+        go,
+        setDate,
+        open,
+        close,
+        confirm,
+        edit,
+        prefs,
+        toast,
+      }}
+    >
+      <div
+        className={'planner ' + (home ? 'home' : 'inside') + (motion ? '' : ' still')}
+        data-season={season}
+        data-period={period}
+      >
+        <Garden home={home} />
+        {home && (
+          <Scene
+            period={period}
+            season={season}
+            percent={percent}
+            avatar={avatar}
+            outfit={outfit}
+            motion={motion}
+            wardrobe={() => open('换装', <Wardrobe />)}
+          />
+        )}
+        <div className="layout">
+          <Navigation />
+          <main key={page} className="main">
+            {home ? <Today /> : <OtherPage page={page} />}
+          </main>
+        </div>
+        <button
+          className="assistant"
+          aria-label="手帐助手"
+          title="手帐助手"
+          onClick={() => open('手帐助手', <Assistant />)}
+        >
+          <MessagesSquare size={22} />
+        </button>
+        {v.avatar === null ? <Welcome /> : sheet && <Dialog key={sheet.key} sheet={sheet} close={close} />}
+        {notice && (
+          <div className="toast" role="status">
+            <CircleCheck size={18} />
+            <span>{notice.message}</span>
+            {notice.action && (
+              <button
+                onClick={() => {
+                  setNotice(null);
+                  notice.action?.();
+                }}
+              >
+                {notice.verb}
+              </button>
+            )}
+            <IconButton icon={X} title="关闭消息" size={15} onClick={() => setNotice(null)} />
+          </div>
+        )}
+        {session.status === 'failed' && (
+          <button className="status-alert" onClick={() => open('数据与备份', <DataSettings />)}>
+            <AlertCircle size={17} />
+            {statusNames[session.status]} · {session.detail}
+          </button>
+        )}
+        <ReminderWatcher />
+      </div>
+    </PlannerContext.Provider>
+  );
+}
