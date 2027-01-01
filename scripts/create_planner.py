@@ -12,6 +12,14 @@ SEASONS = ("auto", "spring", "summer", "autumn", "winter")
 PERIODS = ("auto", "morning", "day", "evening", "night")
 
 
+def english_version(html):
+    """Set the default language before the first render, even for file URLs."""
+    if '<html lang="zh-CN">' not in html or '<title>2027 个人看板</title>' not in html:
+        raise ValueError("Missing bilingual template. Rebuild index.html first.")
+    return (html.replace('<html lang="zh-CN">', '<html lang="en">', 1)
+                .replace('<title>2027 个人看板</title>', '<title>2027 Personal Dashboard</title>', 1))
+
+
 def render(options, template=None):
     """Modify only the inert JSON block, leaving the program and styles unchanged."""
     text = template if template is not None else (BASE / "index.html").read_text(encoding="utf-8")
@@ -24,16 +32,17 @@ def render(options, template=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="生成一份独立的四季手帐 HTML，已有文件不会被覆盖。")
-    parser.add_argument("--output", required=True, type=Path, help="新 HTML 文件的路径")
-    parser.add_argument("--name", default="name", help="昵称，默认 name")
-    parser.add_argument("--avatar", choices=("ask", "female", "male"), default="ask", help="默认首次打开时选择")
+    parser = argparse.ArgumentParser(description="生成独立的 2027 个人看板 HTML。 Create a standalone dashboard without overwriting existing files.")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="界面语言 / Interface language")
+    parser.add_argument("--output", required=True, type=Path, help="新文件 / New HTML path")
+    parser.add_argument("--name", default="name", help="昵称 / Nickname (default name)")
+    parser.add_argument("--avatar", choices=("ask", "female", "male"), default="ask", help="角色 / Choose a hiker on first launch by default")
     parser.add_argument("--season", choices=SEASONS, default="auto")
     parser.add_argument("--period", choices=PERIODS, default="auto")
-    parser.add_argument("--outfit", choices=SEASONS, default="auto", help="初始穿搭，默认随季节换装")
-    parser.add_argument("--word", default="", help="年度关键词")
-    parser.add_argument("--year", type=int, help="固定计划年份，默认自动推算")
-    parser.add_argument("--no-motion", action="store_true", help="关闭插画与登山动画")
+    parser.add_argument("--outfit", choices=SEASONS, default="auto", help="穿搭 / Outfit (matches season by default)")
+    parser.add_argument("--word", default="", help="年度关键词 / Word of the year")
+    parser.add_argument("--year", type=int, help="固定年份 / Set the planning year")
+    parser.add_argument("--no-motion", action="store_true", help="关闭动画 / Disable motion")
     args = parser.parse_args()
     destination = args.output.expanduser()
     if destination.suffix.lower() not in (".html", ".htm"):
@@ -56,6 +65,8 @@ def main():
         options["maleOutfit"] = args.outfit
     try:
         html = render(options)
+        if args.lang == 'en':
+            html = english_version(html)
         destination.parent.mkdir(parents=True, exist_ok=True)
         with destination.open("x", encoding="utf-8", newline="\n") as out:
             out.write(html)

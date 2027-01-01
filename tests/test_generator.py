@@ -45,6 +45,16 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual((config["outfit"], config["maleOutfit"]), ("auto", "auto"))
         self.assertNotEqual(first["profile"], second["profile"])
 
+    def test_english_default_with_original_records(self):
+        generated = self.invoke("dashboard.html", "--lang", "en", "--name", "小满", "--word", "Focus")
+        page = generated.read_text(encoding="utf-8")
+        self.assertIn('<html lang="en">', page)
+        self.assertIn('<title>2027 Personal Dashboard</title>', page)
+        data = json.loads(page.split(TAG)[1].split("</script>")[0])
+        self.assertEqual((data["name"], data["word"]), ("小满", "Focus"))
+        self.invoke("unknown.html", "--lang", "XX", expected=2)
+        self.assertFalse((self.folder / "unknown.html").exists())
+
     def test_avatar_outfits(self):
         for avatar, keys in (("female", {"outfit"}), ("male", {"maleOutfit"}),
                              ("ask", {"outfit", "maleOutfit"})):
