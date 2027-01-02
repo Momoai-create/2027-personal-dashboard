@@ -4,13 +4,21 @@ Deliver a working website, the full source code, a single HTML file that works o
 
 ## First launch
 
-Show a dialog titled “Choose your hiker” with a nickname field and two equally sized character previews. Prefill the field with `name` and accept 1–24 characters. Let me choose “Female” or “Male” and select “Open dashboard.” On my next visit, take me straight to Today. I can edit my nickname by clicking it on Today or opening Settings.
+Show a dialog titled “Choose your hiker” with a nickname field and two equally sized character previews. Prefill the field with `name` and accept 1–24 characters. Let me choose “Female,” “Male” or “Upload character,” then select “Open dashboard.” On my next visit, take me straight to Today. I can edit my nickname by clicking it on Today or opening Settings.
 
-Give the female hiker a high ponytail and the male hiker short hair. Give both a trekking pole, backpack, and hiking boots. Use the same illustration style, proportions, and animation detail for both. Clicking the hiker or choosing “Hiker & outfit” in Settings should open the wardrobe, where I can switch hikers. Show the current hiker’s four outfits in a 2 × 2 grid. Check “Match outfit to season” by default. Selecting an outfit and clicking “Wear this” keeps it on as the seasons change. Remember each hiker’s outfit preference separately. Changing a hiker, outfit, or season must preserve tasks and climbing progress.
+Give the female hiker a high ponytail and the male hiker short hair. Give both a trekking pole, backpack, and hiking boots. Use the same illustration style, proportions, and animation detail for both. Clicking the hiker or choosing “Character & colors” in Settings should open the wardrobe, where I can switch hikers. Show the current hiker’s four outfits in a 2 × 2 grid. Check “Match outfit to season” by default. Selecting an outfit and clicking “Wear this” keeps it on as the seasons change. Remember each hiker’s outfit preference separately. Changing a hiker, outfit, or season must preserve tasks and climbing progress.
 
 Use English by default and offer a switch to 简体中文 on the welcome screen and in Settings. Let me switch back to English from the same places. Localize labels, dates, forms, menus, notifications, and accessible names. Preserve all records, including user-entered text and amounts in Chinese yuan, when switching languages. Keep the greeting in English in both versions.
 
 Use medium-weight Fraunces for the greeting, a serif face for headings, and Manrope for body text and numerals. For Chinese, use Songti or Source Han Serif for headings and PingFang or Source Han Sans for body text. Disable font synthesis. Avoid STHeiti and artificial bolding.
+
+## Character images and matching scenery
+
+Open “Character & colors” from the hiker, the palette icon at the bottom of the desktop sidebar or the More menu on phones. Show a live preview. Under Character, offer Upload for PNG, JPG and WebP files up to 20 MB. Resize locally, preserve transparency and trim empty margins. For a plain background, remove only the area connected to the edges so white details inside the drawing survive. Let me toggle Cut out when available, try Circle crop and adjust Size from 75% to 135% in 5% steps. Anchor the bottom of the image to the original trail.
+
+On upload, start with Storybook artwork and From image colors. Draw rounded snowy peaks, soft shapes and hand-drawn outlines. Sample the subject’s dominant and accent colors, ignoring transparency, white backgrounds and black outlines. Make Remix cycle through three combinations. Under Art & colors, also offer Geometric artwork, Seasonal colors, four palettes (Almond tea, Fresh mint, Peach garden and Blueberry) and separate controls for Sky, Peaks, Ground and Accent. Keep seasonal details, changing daylight, readable text and a visible trail in both styles.
+
+Save edits only on Apply. Cancel should discard the preview. Switching to a built-in hiker keeps the upload under My image. Reset returns to a built-in hiker, automatic outfits, Geometric artwork and Seasonal colors while retaining the image. Remove image followed by Apply deletes it from the dashboard. Preserve tasks and progress throughout.
 
 ## Desktop home page
 
@@ -36,7 +44,7 @@ At widths of 610 px or less, draw a dedicated portrait landscape based on a 390 
 
 By default, match the season to the date I’m viewing. Also let me lock the landscape to a particular season. Spring runs from March through May, summer from June through August, autumn from September through November, and winter from December through February. Spring brings cherry blossoms and drifting petals. Summer has lush green tree canopies and fireflies. Autumn brings golden slopes and falling maple leaves. In winter, snow settles on the conifers and cabin roof as snowflakes fall.
 
-Use these evening palettes. In the desktop column, the colors are for the sky, shaded mountain face, meadow, and primary button, in that order. In the mobile column, they are for the sky, distant ridge, ground at the foot of the mountain, completed trail, and active navigation item. The two layouts should evoke the same season.
+Use these evening palettes for the default seasonal scenes. In the desktop column, the colors are for the sky, shaded mountain face, meadow, and primary button, in that order. In the mobile column, they are for the sky, distant ridge, ground at the foot of the mountain, completed trail, and active navigation item. The two layouts should evoke the same season.
 
 | Season | Desktop | Mobile | Female hiker | Male hiker |
 | --- | --- | --- | --- | --- |
@@ -101,11 +109,11 @@ Completing a priority, to-do, habit, workout, or goal step, or publishing a post
 
 Use device-local calendar dates. Support daily, weekday, weekly, monthly, and yearly repeats, with an optional end date. When editing, let me change just one occurrence or the whole series. When deleting, also offer this occurrence and all later ones. For an item scheduled on the 31st, use the last day of shorter months and resume the 31st when available. Let me start the week on Monday or Sunday. Reminders work while the dashboard is open. Request permission before showing system notifications.
 
-The dashboard assistant should search records by date, title, or note. Selecting a result opens the relevant page or editor. I should also be able to turn a sentence into a to-do directly. On mobile, “Share progress” creates a 1170 × 1968 px PNG with only the selected date, mountain scene, hiker, and progress. Omit my nickname, task details, finances, and health records. Let me save the image and invoke the system share sheet myself where supported. Otherwise, offer to copy my progress.
+The dashboard assistant should search records by date, title, or note. Selecting a result opens the relevant page or editor. I should also be able to turn a sentence into a to-do directly. On mobile, “Share progress” creates a 1170 × 1968 px PNG with only the selected date, current scenery, active character (including an uploaded image), and progress. Omit my nickname, task details, finances, and health records. Let me save the image and invoke the system share sheet myself where supported. Otherwise, offer to copy my progress.
 
 ## Storage and delivery
 
-Give the dashboard its own storage keys. Keep text, preferences, and completion records in `localStorage` and photos in `IndexedDB`. Show the true save status. On failure, preserve the original data and tell me what I can do next. Export a JSON backup that includes photos. On import, validate the format version, dates, duplicate IDs, and image data. Show the number of records and wait for confirmation before replacing anything. A damaged backup must leave the current dashboard intact.
+Give the dashboard its own storage keys. Keep text, preferences, and completion records in `localStorage` and vision board photos in `IndexedDB`. Show the true save status. On failure, preserve the original data and tell me what I can do next. Include vision board photos, scenery settings and the saved character image in JSON backups, even when a built-in hiker is active. Load older backups with the original landscape when these settings are absent. On import, validate the format version, dates, duplicate IDs, and image data. Show the number of records and wait for confirmation before replacing anything. A damaged backup must leave the current dashboard intact.
 
 Run locally by default, without requiring sign-in or uploading records to external services. Briefly explain how to resume in the same browser and how to transfer a backup to another device. Embed all necessary scripts, styles, illustrations, and fonts in the offline HTML. Make every page usable from an empty state, give every button a working action, and offer confirmation or undo for significant deletions.
 
@@ -114,7 +122,7 @@ Run locally by default, without requiring sign-in or uploading records to extern
 1. Start with a blank dashboard, choose a hiker, and change the nickname. Create one top priority, one habit, and one event. Complete the priority and check for 50% progress and 20 points. Complete the habit to reach the summit with 50 points. Undo the habit and verify a return to 50% and 20 points. Complete it again and confirm the total is still 50 points.
 2. On another day, create five eligible items and complete two. On mobile, verify that the hiker stands at the 40% bend with a solid line behind and white dots ahead. Cycle through the seasons and lighting modes and try outfits for both hikers. Switch to Simplified Chinese and back to English. Refresh and verify that the nickname, entries, outfit preferences, and progress are intact.
 3. Create a monthly event on the 31st. Check February in a regular year and a leap year, then check March. Edit one occurrence and verify that the rest of the series stays unchanged.
-4. Upload a photo to a vision card, export a backup, and restore it in a clean environment. Check the photo, records, and linked goal. Try a damaged backup and confirm the original records remain intact.
+4. Upload a photo to a vision card, export a backup, and restore it in a clean environment. Check the photo, records, and linked goal. Test a character on a plain background, Cut out, color matching, manual colors and the share card. Switch to a built-in hiker, back up and restore, and confirm My image still works. Remove the image and refresh to verify removal. Try a damaged backup and confirm the original records remain intact.
 5. Open every page at 1600 × 900, 390 × 844, and 320 × 568 px. Verify that I can swipe the bottom bar all the way to Vision, that form submit buttons remain accessible, and that the summit bubble and word of the year never overlap. Disconnect from the network, open the single HTML file, and add and save a new to-do.
 
 Fix any problems you find before delivery. Report which checks actually passed and which you could not run in your environment.

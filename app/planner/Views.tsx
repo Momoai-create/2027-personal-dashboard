@@ -69,19 +69,19 @@ function Guide() {
         </button>
       </section>
       <section>
-        <h3>{t('怎么换季或换装？', 'How do I change the season or outfit?')}</h3>
+        <h3>{t('怎么换季、上传角色或改配色？', 'How do I customize my character or scenery?')}</h3>
         <p>
           {portrait
             ? t(
-                '点右上角的「…」，可以选季节和光线。选「自动」后，季节随手帐日期变化，光线跟着当地时间变。点山上的人物可切换角色和服装。',
-                'Tap the three dots in the top right to choose a season and lighting. In Auto mode, the season follows the selected date and the light follows local time. Tap your hiker to change characters or outfits.',
+                '点右上角的「…」，可以选季节和光线。选「自动」后，季节随手帐日期变化，光线跟着当地时间变。点山上的人物可换装或上传角色，在「画风与配色」里自选颜色和山景。',
+                'Tap the three dots in the top right to choose a season and lighting. In Auto mode, the season follows the selected date and the light follows local time. Tap your hiker to change outfits, upload an image or customize the scenery in Art & colors.',
               )
             : t(
-                '四季默认跟随手帐日期。点选季节可以固定风景，点山上的人物可切换角色和服装。右上角的太阳和月亮能切换光线。',
-                'The season follows the selected date. Pick a season to keep it in place. Click your hiker to change characters or outfits. Use the sun and moon buttons in the top right to change the light.',
+                '四季默认跟随手帐日期。点选季节可以固定风景，点山上的人物可换装或上传角色，在「画风与配色」里自选颜色和山景。右上角的太阳和月亮能切换光线。',
+                'The season follows the selected date. Pick a season to keep it in place. Click your hiker to change outfits, upload an image or customize the scenery in Art & colors. Use the sun and moon buttons in the top right to change the light.',
               )}
         </p>
-        <button className="link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+        <button className="link" onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}>
           {t('打开衣柜', 'Open wardrobe')}
           <ChevronRight size={15} />
         </button>
@@ -127,7 +127,9 @@ export function Assistant() {
       .replace('日', '')
       .replace(/-(\d)(?=-|$)/g, '-0$1');
     if (isDate(normalized))
-      add(text, t('打开日历 · ', 'Open calendar · ') + pretty(normalized), () => go('calendar', normalized));
+      add(text, t('打开日历 · ', 'Open calendar · ') + pretty(normalized), () =>
+        go('calendar', normalized),
+      );
     for (const p of navItems) add(pages[p][0], t('手帐页面', 'Dashboard pages'), () => go(p));
     for (const e of j.entries) {
       const day = due(e, date) ? date : e.date;
@@ -307,10 +309,13 @@ export function Assistant() {
             </button>
           </div>
           <div className="list">
-            <button className="list-link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+            <button
+              className="list-link"
+              onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}
+            >
               <span>
                 <Shirt size={17} className="inline-icon" />
-                {t('角色换装', 'Hiker & outfit')}
+                {t('角色与配色', 'Character & colors')}
               </span>
               <ChevronRight size={17} />
             </button>

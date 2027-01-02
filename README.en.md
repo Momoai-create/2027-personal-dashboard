@@ -24,6 +24,14 @@ Tap the hiker to change outfits. The landscape follows the selected date and you
 
 Choose English or Simplified Chinese on the welcome screen or in **Settings**. Switching languages preserves your records, including your own text and amounts in Chinese yuan.
 
+## Bring your own character
+
+Choose **Upload character** on the welcome screen. Already using the dashboard? Tap the hiker or the palette icon at the bottom of the desktop sidebar, then choose **Upload → Choose image**. Use a PNG, JPG or WebP up to 20 MB. Transparent and solid backgrounds work best. Adjust **Size** or try **Circle crop**. If the app detects a plain background, use **Cut out** to hide or restore it.
+
+The dashboard samples colors on your device and previews a matching **Storybook** scene. In **Art & colors**, select **Remix** to try another combination. You can switch to **Geometric**, choose one of four palettes, or set **Sky**, **Peaks**, **Ground** and **Accent** individually. Choose **Apply** to save.
+
+Switching to a built-in hiker or choosing **Reset** keeps the image under **My image**. To delete it, open **My image**, tap the trash icon and choose **Apply**. **Progress cards show the active character. Backups include the saved image even when another hiker is active.**
+
 ## Save your data
 
 A new dashboard starts empty. The example entries in the screenshots and videos are for demonstration only. The app keeps records and photos in your browser. It does not upload them to GitHub. Use the same browser and open the same URL or file to continue where you left off.
@@ -32,7 +40,7 @@ The website, offline copies and other devices do not sync automatically. Before 
 
 ## Give this to Codex or Claude
 
-> Use the source and template at https://github.com/Momoai-create/2027-personal-dashboard and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
+> Use the source and template at https://github.com/Momoai-create/2027-personal-dashboard and follow PROMPT.en.md to build my 2027 Personal Dashboard in English. Keep both layouts, all ten views, the changing seasons and daylight, the wardrobe, character uploads, image-based and custom palettes, both landscape styles and the hiking trail. Let me choose my nickname and hiker on first launch. Test local saving and backup recovery, then deliver a standalone HTML file I can open offline.
 
 If your assistant cannot access GitHub, attach the [plain-text prompt](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-prompt-en.txt) and the [source archive](https://github.com/Momoai-create/2027-personal-dashboard/archive/refs/heads/main.zip).
 

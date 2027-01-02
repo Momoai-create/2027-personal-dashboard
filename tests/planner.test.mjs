@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bundle = await build({
   stdin: {
     contents:
-      "export * from './app/planner/logic';export * from './app/planner/dates';export * from './app/planner/schema';export { portraitPoint } from './app/planner/PortraitScene';",
+      "export * from './app/planner/palette';export * from './app/planner/logic';export * from './app/planner/dates';export * from './app/planner/schema';export { portraitPoint } from './app/planner/PortraitScene';",
     resolveDir: root,
     loader: 'ts',
   },
@@ -26,6 +26,10 @@ new Function('exports', 'module', 'require', bundle.outputFiles[0].text)(
 );
 const {
   blank,
+  paint,
+  fromImage,
+  originalLook,
+  portraitLook,
   portraitPoint,
   makeEntry,
   daily,
@@ -58,7 +62,8 @@ test('每月 31 日在小月和闰年二月取最后一天，三月恢复', () =
   const e = { ...makeEntry('event', '2027-01-31', '月末安排'), repeat: 'monthly' };
   for (const d of ['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30', '2028-02-29'])
     assert.equal(due(e, d), true, d);
-  for (const d of ['2026-12-31', '2027-02-27', '2027-03-28', '2028-02-28']) assert.equal(due(e, d), false, d);
+  for (const d of ['2026-12-31', '2027-02-27', '2027-03-28', '2028-02-28'])
+    assert.equal(due(e, d), false, d);
   e.skipped.push('2027-04-30');
   assert.ok(!due(e, '2027-04-30'));
   e.until = '2027-03-31';
@@ -267,4 +272,52 @@ test('English dates, weekdays and labels preserve the same daily progress and CN
   journal.entries[0].done.push(day);
   assert.deepEqual(en.daily(journal, day), daily(journal, day));
   assert.equal(en.journalSchema.parse(journal).entries[0].title, '散步');
+});
+
+test('自动配色能生成三种方案，随季节与时段变化，不影响原版配色', () => {
+  const colors = ['#f3c469', '#fcdea1', '#fcf2d5', '#fccdcd'];
+  assert.equal(new Set([0, 1, 2].map((i) => fromImage(colors, i).join())).size, 3);
+  for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+    assert.deepEqual(paint(originalLook, season, 'night'), {});
+    const day = paint(portraitLook, season, 'day', { colors });
+    const night = paint(portraitLook, season, 'night', { colors });
+    assert.notEqual(day['--sky-top'], night['--sky-top']);
+    assert.equal(day['--p-sky'], day['--sky-top']);
+    for (const scheme of [day, night])
+      for (const c of Object.values(scheme)) assert.match(c, /^#[a-f0-9]{6}([a-f0-9]{2})?$/i);
+  }
+  const fields = ['spring', 'summer', 'autumn', 'winter'].map(
+    (s) => paint(portraitLook, s, 'day', { colors })['--field-a'],
+  );
+  assert.equal(new Set(fields).size, 4);
+});
+test('备份保留自选颜色和角色，拒绝远程图片、脚本、错误颜色和失控尺寸', () => {
+  const j = blank();
+  const url =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGD4DwABBAEAHnOcQAAAAABJRU5ErkJggg==';
+  j.prefs.portrait = {
+    image: url,
+    active: true,
+    round: false,
+    size: 100,
+    transparent: false,
+    colors: ['#fa9ec4'],
+  };
+  j.prefs.appearance = {
+    ...portraitLook,
+    mode: 'manual',
+    manual: ['#f1a28c', '#e23a99', '#abcdef', '#41426e'],
+  };
+  assert.deepEqual(journalSchema.parse(JSON.parse(JSON.stringify(j))), j);
+  for (const change of [
+    { image: 'https://example.org/a.png' },
+    { image: 'data:image/svg+xml,<svg/>' },
+    { size: 6000 },
+    { colors: ['url(http://example.org)'] },
+  ]) {
+    const bad = structuredClone(j);
+    Object.assign(bad.prefs.portrait, change);
+    assert.equal(journalSchema.safeParse(bad).success, false);
+  }
+  assert.equal(paint(j.prefs.appearance, 'spring', 'evening')['--peak-mid'], '#e23a99');
 });

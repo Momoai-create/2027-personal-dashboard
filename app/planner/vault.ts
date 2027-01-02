@@ -33,7 +33,9 @@ async function disk<T>(action: 'get' | 'put' | 'delete', k: string, val?: T) {
     tx.oncomplete = () => resolve(op.result as T);
     tx.onabort = tx.onerror = () =>
       reject(
-        new Error(t('本地空间不足，请先导出手帐备份', 'Storage is full. Export a backup before continuing.')),
+        new Error(
+          t('本地空间不足，请先导出手帐备份', 'Storage is full. Export a backup before continuing.'),
+        ),
       );
   });
 }
@@ -54,7 +56,9 @@ export async function optimizePhoto(file: File) {
   try {
     img = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error(t('照片无法读取，请换一张常用格式的图片', 'Cannot open this photo. Try a JPEG or PNG.'));
+    throw new Error(
+      t('照片无法读取，请换一张常用格式的图片', 'Cannot open this photo. Try a JPEG or PNG.'),
+    );
   }
   const s = Math.min(1, 1500 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
@@ -91,7 +95,9 @@ export function download(blob: Blob, name: string) {
 const maxBackupBytes = 190_000_000;
 export async function parseBackup(file: File) {
   if (file.size > maxBackupBytes)
-    throw new Error(t('备份太大，无法在当前浏览器展开', 'This backup is too large to open in your browser.'));
+    throw new Error(
+      t('备份太大，无法在当前浏览器展开', 'This backup is too large to open in your browser.'),
+    );
   let raw;
   try {
     raw = JSON.parse(await file.text());
@@ -107,6 +113,24 @@ export async function parseBackup(file: File) {
     );
   const data = result.data,
     photos = new Map<string, Blob>();
+  const portrait = data.prefs.portrait;
+  for (const url of [portrait?.image, portrait?.cutout]) {
+    if (!url) continue;
+    try {
+      const bytes = Uint8Array.from(atob(url.split(',')[1]), (s) => s.charCodeAt(0));
+      const header = new DataView(bytes.buffer);
+      if (header.getUint32(16) > 512 || header.getUint32(20) > 512) throw Error();
+      const decoded = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+      decoded.close();
+    } catch {
+      throw new Error(
+        t(
+          '备份中的角色图片无法打开，已保留当前记录。',
+          'Invalid character image. Your current records are unchanged.',
+        ),
+      );
+    }
+  }
   for (const photo of uniquePhotos(data)) {
     const next = id();
     photos.set(next, await unpackPhoto(raw.photos?.[photo]));
@@ -117,7 +141,13 @@ export async function parseBackup(file: File) {
   return { data, photos };
 }
 
-const empty: VaultState = { data: initialJournal(), status: 'loading', detail: '', written: 0, ready: false };
+const empty: VaultState = {
+  data: initialJournal(),
+  status: 'loading',
+  detail: '',
+  written: 0,
+  ready: false,
+};
 export class Vault {
   private key = storageKey;
   private copy: Copy = { data: initialJournal(), written: 0, token: '' };

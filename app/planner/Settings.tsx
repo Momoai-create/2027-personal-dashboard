@@ -16,9 +16,9 @@ import { usePlan, stop, Field, SaveRow } from './ui';
 import { seasons, seasonNames, planningYear } from './dates';
 import { Daylight } from './Today';
 import { parseBackup } from './vault';
-import type { Avatar, Preferences } from './schema';
-import { AvatarButtons } from './Profile';
-import { Hiker, outfitNames } from './Hiker';
+import { Wardrobe } from './Studio';
+import { outfitNames } from './Hiker';
+export { Wardrobe };
 
 export const seasonGlyph = { spring: Flower2, summer: Sun, autumn: Leaf, winter: Snowflake };
 export function SeasonSwitch({ mini = false }: { mini?: boolean }) {
@@ -63,54 +63,6 @@ export function SeasonSwitch({ mini = false }: { mini?: boolean }) {
         })}
       </div>
     </div>
-  );
-}
-export function Wardrobe() {
-  const { journal, season, prefs, close } = usePlan();
-  const [avatar, choose] = useState<Avatar>(journal.prefs.avatar ?? 'female');
-  const [choices, stage] = useState({ female: journal.prefs.outfit, male: journal.prefs.maleOutfit });
-  const outfit = choices[avatar];
-  const set = (choice: Preferences['outfit']) => stage((prev) => ({ ...prev, [avatar]: choice }));
-  const outfitName = outfitNames[avatar];
-  return (
-    <form
-      className="stack form wardrobe-form"
-      onSubmit={stop(() => {
-        prefs(
-          { avatar, outfit: choices.female, maleOutfit: choices.male },
-          outfit === 'auto'
-            ? t('服装已随季节切换', 'Outfit now follows the season')
-            : t('已换上', 'Now wearing ') + outfitName[outfit],
-        );
-        close();
-      })}
-    >
-      <AvatarButtons selected={avatar} choose={choose} />
-      <div className="wardrobe-grid">
-        {seasons.map((s) => (
-          <button
-            type="button"
-            data-season={s}
-            className="outfit"
-            key={s}
-            aria-pressed={s === (outfit === 'auto' ? season : outfit)}
-            onClick={() => set(s)}
-          >
-            <Hiker avatar={avatar} season={s} />
-            <span>{outfitName[s]}</span>
-          </button>
-        ))}
-      </div>
-      <label className="checkline">
-        <input
-          type="checkbox"
-          checked={outfit === 'auto'}
-          onChange={(e) => set(e.target.checked ? 'auto' : season)}
-        />
-        {t('跟随季节自动换装', 'Match outfit to season')}
-      </label>
-      <SaveRow text={t('穿这套', 'Wear this')} />
-    </form>
   );
 }
 export function YearPicker() {
@@ -217,8 +169,8 @@ export function DataSettings() {
       </div>
       <p className="hint">
         {t(
-          '备份包含所有日期的记录、个人设置和愿景板照片，请妥善保存。',
-          'Keep your backup safe. It includes all your entries, settings and vision board photos.',
+          '备份包含所有日期的记录、个人设置、角色图片和愿景板照片，请妥善保存。',
+          'Keep your backup safe. It includes all your entries, settings, character images and vision board photos.',
         )}
       </p>
       <div className="pair">
@@ -247,7 +199,9 @@ export function DataSettings() {
           e.target.value = '';
           prepare(undefined);
           if (selected)
-            void run(t('正在检查备份', 'Checking backup'), async () => prepare(await parseBackup(selected)));
+            void run(t('正在检查备份', 'Checking backup'), async () =>
+              prepare(await parseBackup(selected)),
+            );
         }}
       />
       {restore && (
@@ -352,13 +306,17 @@ export function Settings() {
         <b>{t('山间光线', 'Time of day')}</b>
         <Daylight />
       </div>
-      <button className="list-link" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+      <button
+        className="list-link"
+        onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}
+      >
         <span className="row">
           <Shirt size={19} />
-          {t('登山装扮', 'Hiker & outfit')}
+          {t('角色与配色', 'Character & colors')}
         </span>
         <span className="row">
-          {outfitNames[v.avatar ?? 'female'][outfit]} <ChevronRight size={16} />
+          {v.portrait?.active ? t('我的角色', 'My image') : outfitNames[v.avatar ?? 'female'][outfit]}{' '}
+          <ChevronRight size={16} />
         </span>
       </button>
       <button
@@ -392,7 +350,10 @@ export function Settings() {
         <input type="checkbox" checked={v.alerts} onChange={() => void alerts()} />
       </label>
       {err && <p className="error">{err}</p>}
-      <button className="list-link" onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}>
+      <button
+        className="list-link"
+        onClick={() => open(t('数据与备份', 'Data & backups'), <DataSettings />)}
+      >
         <span className="row">
           <HardDrive size={19} />
           {t('数据与备份', 'Data & backups')}

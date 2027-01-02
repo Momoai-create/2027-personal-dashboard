@@ -96,9 +96,9 @@ function PhoneMenu({ status, yearLogo }: { status: ReactNode; yearLogo: ReactNod
           <CalendarPlus size={18} />
           {t('添加安排', 'Add a plan')}
         </button>
-        <button className="light" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
+        <button className="light" onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}>
           <Shirt size={18} />
-          {t('角色换装', 'Hiker & outfit')}
+          {t('角色与配色', 'Character & colors')}
         </button>
       </div>
       <div className="row between phone-settings">

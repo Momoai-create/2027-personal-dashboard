@@ -1,6 +1,8 @@
 import { t, switchLanguage } from './locale';
 import { useEffect, useRef, useState } from 'react';
-import type { Avatar } from './schema';
+import type { Avatar, Portrait } from './schema';
+import { Upload } from './Upload';
+import { portraitLook, picture } from './palette';
 import { Hiker } from './Hiker';
 import { Field, SaveRow, stop, usePlan } from './ui';
 
@@ -109,6 +111,8 @@ export function Welcome() {
   const [name, change] = useState(journal.prefs.name);
   const [avatar, choose] = useState<Avatar | null>(null);
   const [error, setError] = useState(false);
+  const [photo, upload] = useState<Portrait>();
+  const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -130,11 +134,15 @@ export function Welcome() {
       <form
         className="sheet form"
         onSubmit={stop(() => {
-          if (!avatar || !name.trim()) return;
+          if ((!avatar && !photo) || busy || !name.trim()) return;
           if (
             !edit((j) => {
               j.prefs.name = name.trim();
-              j.prefs.avatar = avatar;
+              j.prefs.avatar = avatar || 'female';
+              if (photo && !avatar) {
+                j.prefs.portrait = photo;
+                j.prefs.appearance = portraitLook;
+              }
             })
           )
             setError(true);
@@ -156,12 +164,35 @@ export function Welcome() {
           </div>
           <p className="sub">
             {t(
-              '以后点山上的人物，就能换角色和衣服。',
-              'Tap your hiker anytime to switch characters or outfits.',
+              '点山上的人物，随时换装、上传角色或调整配色。',
+              'Tap your hiker to upload a character or change outfits and colors.',
             )}
           </p>
         </header>
         <AvatarButtons selected={avatar} choose={choose} preview />
+        <div className="welcome-upload">
+          {photo && (
+            <button
+              type="button"
+              className="light uploaded-choice"
+              onClick={() => choose(null)}
+              aria-pressed={!avatar}
+            >
+              <img src={picture(photo)} alt="" />
+              {t('我的角色', 'My character')}
+            </button>
+          )}
+          <Upload
+            busy={busy}
+            setBusy={setBusy}
+            onLoad={(p) => {
+              upload(p);
+              choose(null);
+            }}
+          >
+            {photo ? t('更换图片', 'Replace image') : t('上传角色', 'Upload character')}
+          </Upload>
+        </div>
         <NameField value={name} change={change} />
         {error && (
           <p className="error" role="alert">
@@ -171,7 +202,7 @@ export function Welcome() {
             )}
           </p>
         )}
-        <button type="submit" className="primary" disabled={!avatar || !name.trim()}>
+        <button type="submit" className="primary" disabled={busy || (!avatar && !photo) || !name.trim()}>
           {t('进入手帐', 'Open dashboard')}
         </button>
       </form>

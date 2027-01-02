@@ -18,6 +18,8 @@ export function initialJournal(): Journal {
     'season',
     'outfit',
     'maleOutfit',
+    'portrait',
+    'appearance',
     'period',
     'year',
     'motion',

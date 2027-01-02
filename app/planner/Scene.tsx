@@ -1,7 +1,9 @@
 import { en, t } from './locale';
 import { memo, useEffect, useState, useRef, type CSSProperties } from 'react';
 import { type Season, type Period, enumerate } from './dates';
-import type { Avatar } from './schema';
+import type { Avatar, Portrait } from './schema';
+import { picture } from './palette';
+import { Storybook } from './Storybook';
 import { Hiker } from './Hiker';
 import { random, Grove, CampLight, Cabin, Tent } from './Scenery';
 import { PortraitLandscape, PortraitTrail, portraitPoint, usePortrait } from './PortraitScene';
@@ -456,11 +458,23 @@ function Route({ value }: { value: number }) {
 type SceneProps = Weather & {
   percent: number;
   avatar: Avatar;
+  book: boolean;
+  photo?: Portrait;
   outfit: Season;
   motion: boolean;
   wardrobe: () => void;
 };
-export function Scene({ season, period, percent, avatar, outfit, motion, wardrobe }: SceneProps) {
+export function Scene({
+  season,
+  period,
+  percent,
+  avatar,
+  outfit,
+  motion,
+  wardrobe,
+  book,
+  photo,
+}: SceneProps) {
   const [progress, setProgress] = useState(percent / 100);
   const last = useRef(progress);
   useEffect(() => {
@@ -511,18 +525,34 @@ export function Scene({ season, period, percent, avatar, outfit, motion, wardrob
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <PortraitLandscape season={season} period={period} uid="phone-" />
+            {book ? (
+              <Storybook season={season} period={period} phone uid="phone-story-" />
+            ) : (
+              <PortraitLandscape season={season} period={period} uid="phone-" />
+            )}
             <PortraitTrail value={progress} />
           </svg>
         ) : (
           <>
-            <Landscape season={season} period={period} />
+            {book ? (
+              <svg
+                className="mountains"
+                viewBox="0 0 3024 1280"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <Storybook season={season} period={period} phone={false} uid="story-" />
+              </svg>
+            ) : (
+              <Landscape season={season} period={period} />
+            )}
             <Route value={progress} />
           </>
         )}
         <button
           className={
             'walker' +
+            (photo ? ' custom-walker' : '') +
             (phone && progress > 0.85 ? ' near-peak' : '') +
             (mobile?.left && !atTop ? ' faces-left' : '') +
             (atTop ? ' summit' : '') +
@@ -530,6 +560,7 @@ export function Scene({ season, period, percent, avatar, outfit, motion, wardrob
           }
           style={
             {
+              '--size': photo ? photo.size / 100 : undefined,
               left: (x / (phone ? 390 : 3024)) * 100 + '%',
               top: (y / (phone ? 540 : 1280)) * 100 + '%',
             } as CSSProperties
@@ -539,11 +570,17 @@ export function Scene({ season, period, percent, avatar, outfit, motion, wardrob
             '登山进度 ' + percent + '%，点击换装',
             'Climb progress ' + percent + '%. Change outfit',
           )}
-          title={t('更换角色和衣服', 'Change hiker and outfit')}
+          title={t('换装、上传角色和调整配色', 'Change character, outfit and colors')}
           onClick={wardrobe}
         >
-          <span className="speech">{atTop ? t('登顶！', 'Summit!') : Math.round(progress * 100) + '%'}</span>
-          <Hiker avatar={avatar} season={outfit} celebrate={atTop} />
+          <span className="speech">
+            {atTop ? t('登顶！', 'Summit!') : Math.round(progress * 100) + '%'}
+          </span>
+          {photo ? (
+            <img alt="" draggable={false} className={photo.round ? 'round-pic' : ''} src={picture(photo)} />
+          ) : (
+            <Hiker avatar={avatar} season={outfit} celebrate={atTop} />
+          )}
           {atTop && (
             <span className="burst">
               {enumerate(9).map((i) => (

@@ -1,0 +1,536 @@
+/* Keep the same bottom anchor on the trail for square, tall and wide pictures. */
+.planner.home .world .walker.custom-walker {
+  width: calc(clamp(70px, 5.65vw, 106px) * var(--size));
+  pointer-events: auto;
+}
+.custom-walker img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 2px #4c343728);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.custom-walker::before {
+  content: '';
+  position: absolute;
+  bottom: -1%;
+  left: 14%;
+  width: 72%;
+  height: 8%;
+  background: #472b3728;
+  filter: blur(2px);
+  border-radius: 50%;
+  z-index: -1;
+}
+.custom-walker img.round-pic,
+.studio-subject img.round-pic {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 2px solid #fffdfa;
+}
+.custom-walker.walking img {
+  animation: portrait-hop 0.37s ease-in-out infinite alternate;
+}
+@keyframes portrait-hop {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(4deg);
+  }
+}
+[data-art='storybook'] :is(.trail-dot, .flag-fabric, .trail circle),
+.studio-preview .trail-dot,
+.share-day .trail-dot {
+  stroke: color-mix(in srgb, var(--story-ink, #654546) 38%, transparent);
+  stroke-width: 1px;
+}
+[data-art='storybook'] .trail :is(.flag-fabric, circle) {
+  stroke-width: 2.2px;
+}
+.planner .sidefoot {
+  gap: 1px;
+}
+.planner .sidefoot .save-state {
+  flex-shrink: 1;
+  text-align: left;
+}
+.planner .sidefoot .icon {
+  width: 32px;
+  height: 36px;
+}
+.planner .welcome-upload,
+.studio-row,
+.portrait-tools,
+.studio-scale,
+.color-dots,
+.from-photo,
+.palette-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.welcome-upload > * {
+  flex: 1;
+  min-width: 0;
+}
+.welcome-upload img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.avatar-welcome .uploaded-choice[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.planner .portrait-upload button {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  font-size: 0.92rem;
+}
+.welcome-upload .portrait-upload button {
+  border-style: dashed;
+}
+.portrait-upload .error {
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+.planner dialog:has(.studio) {
+  width: 816px;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  min-width: 0;
+}
+.studio .studio-preview {
+  position: relative;
+  border-radius: 22px;
+  background: var(--p-sky);
+  overflow: hidden;
+  min-height: 0;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.studio-landscape {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.studio-subject {
+  position: absolute;
+  left: 46%;
+  top: 70%;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 4px 3px #5d30322b);
+}
+.studio-subject img {
+  display: block;
+  width: calc(29cqi * var(--size));
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.studio-subject .hiker {
+  height: 31cqi;
+  max-width: none;
+}
+.studio-controls,
+.studio-pane,
+.studio-upload {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 13px;
+}
+.studio-controls {
+  min-height: 490px;
+}
+.studio-controls .form-actions {
+  margin-top: auto;
+  padding-top: 5px;
+  gap: 5px;
+}
+.studio-controls .form-actions button {
+  font-size: 0.91rem;
+}
+.studio-controls .form-actions .push {
+  gap: 7px;
+}
+.studio-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.studio-tabs button {
+  color: var(--secondary);
+  padding: 8px 1px 12px;
+  border-bottom: 2.5px solid transparent;
+  font-weight: 550;
+}
+.studio-tabs button[aria-pressed='true'] {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+.studio-pane .segment {
+  background: #5431430c;
+}
+.studio-pane .segment button {
+  min-height: 37px;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: 0.92rem;
+}
+.studio .wardrobe-grid {
+  gap: 10px;
+}
+.studio .outfit {
+  padding: 9px;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+.studio .outfit .hiker {
+  height: clamp(76px, 12.5svh, 104px);
+}
+.studio b,
+.studio .checkline,
+.studio-scale {
+  font-size: 0.93rem;
+}
+.studio .checkline {
+  min-height: 30px;
+}
+.studio-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.studio-upload {
+  gap: 19px;
+}
+.portrait-tools {
+  gap: 12px;
+  background: #fff9;
+  border: 1px solid var(--border);
+  padding: 9px 13px;
+  border-radius: 15px;
+}
+.portrait-tools img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+.portrait-tools .text-danger {
+  margin-left: auto;
+  min-height: 36px;
+  min-width: 32px;
+}
+.studio-scale > span {
+  flex-shrink: 0;
+}
+.studio-scale > span:last-child {
+  min-width: 43px;
+  text-align: right;
+}
+.studio-scale input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  padding: 0;
+  min-height: 34px;
+  accent-color: var(--primary);
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+}
+.palette-link,
+.from-photo {
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: #fff9;
+  font-size: 0.9rem;
+}
+.palette-link > span:nth-child(2) {
+  margin-left: auto;
+}
+.upload-box {
+  padding: 27px 21px 21px;
+  min-height: 255px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #ffffff85;
+  border: 1.5px dashed #91778563;
+  border-radius: 18px;
+}
+.upload-box .portrait-upload .light {
+  background: var(--primary);
+  color: var(--primary-ink);
+  padding-inline: 20px;
+}
+.upload-box b {
+  font-size: 1.02rem;
+}
+.upload-box small {
+  font-size: 0.74rem;
+}
+.studio .color-pane {
+  gap: 10px;
+}
+.color-pane .segment button {
+  font-size: 0.86rem;
+  padding: 6px 11px;
+  min-height: 33px;
+}
+.from-photo {
+  gap: 4px;
+  padding: 4px 6px;
+}
+.from-photo button,
+.studio .studio-reset {
+  font-size: 0.86rem;
+  padding: 6px 4px;
+  min-height: 32px;
+  gap: 5px;
+}
+.from-photo button {
+  min-height: 37px;
+}
+.from-photo button:first-child {
+  flex-wrap: wrap;
+}
+.from-photo button:last-child,
+.studio-reset {
+  color: var(--em);
+  flex-shrink: 0;
+}
+.from-photo:has(button[aria-pressed='true']),
+.curated [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.color-dots {
+  gap: 0;
+  padding-right: 2px;
+}
+.color-dots i {
+  width: 19px;
+  height: 19px;
+  display: block;
+  margin-right: -3px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 0.6px #3120230c;
+}
+.curated,
+.custom-palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.curated button {
+  background: #ffffffad;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  min-height: 45px;
+  font-size: 0.86rem;
+  gap: 10px;
+}
+.custom-palette {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.custom-palette label {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.custom-palette label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 36px;
+  border: 1px solid #0001;
+  border-radius: 11px;
+}
+.custom-palette svg {
+  stroke: #30212d;
+  filter: drop-shadow(0 0 3px white);
+  background: #ffffffa8;
+  border-radius: 50%;
+  padding: 3px;
+  width: 18px;
+  height: 18px;
+}
+.custom-palette input[type='color'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+.custom-palette label:focus-within span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 710px) {
+  .planner dialog:has(.studio) {
+    width: 470px;
+    max-width: calc(100% - 20px);
+    max-height: 95svh;
+  }
+  .planner dialog:has(.studio) .sheet {
+    padding: 16px;
+  }
+  .planner dialog:has(.studio) header {
+    margin: 0 0 10px;
+  }
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .studio .studio-preview {
+    height: clamp(115px, 23svh, 200px);
+    border-radius: 16px;
+  }
+  .studio .studio-landscape:not(.studio-wide) {
+    height: 138%;
+    top: -23%;
+    width: 100%;
+  }
+  .studio-subject {
+    left: 47%;
+    top: 90%;
+  }
+  .studio-subject img {
+    width: calc(clamp(62px, 10.4svh, 96px) * var(--size));
+  }
+  .studio-subject .hiker {
+    height: clamp(70px, 12svh, 104px);
+  }
+  .studio-controls {
+    min-height: 0;
+  }
+  .studio-tabs {
+    justify-content: space-around;
+    gap: 10px;
+  }
+  .studio-tabs button {
+    font-size: 0.93rem;
+    padding-bottom: 9px;
+  }
+  .studio-controls,
+  .studio-pane,
+  .studio .color-pane {
+    gap: 9px;
+  }
+  .studio .outfit .hiker {
+    height: clamp(50px, 9svh, 88px);
+  }
+  .studio .outfit {
+    gap: 3px;
+    padding: 6px;
+    font-size: 0.85rem;
+  }
+  .studio-upload {
+    gap: 12px;
+  }
+  .studio .upload-box {
+    padding: 16px 14px;
+    min-height: 200px;
+    gap: 9px;
+  }
+  .studio-controls .form-actions {
+    padding-top: 4px;
+  }
+  .studio-controls .form-actions .push button {
+    padding: 9px 13px;
+    font-size: 0.88rem;
+  }
+  .studio .studio-reset,
+  .curated button,
+  .from-photo button {
+    font-size: 0.81rem;
+    gap: 5px;
+  }
+  .color-dots i {
+    width: 17px;
+    height: 17px;
+  }
+  .studio .studio-row {
+    gap: 4px;
+  }
+  .studio .segment button {
+    font-size: 0.83rem;
+    padding: 5px 6px;
+  }
+}
+@media (max-width: 610px) {
+  .planner.home .world .walker.custom-walker {
+    width: calc(clamp(52px, min(17.3vw, 8.8svh), 78px) * var(--size));
+  }
+  .planner.home .world .walker.custom-walker .speech {
+    bottom: calc(100% + 4px);
+  }
+  .planner.home .world .walker.custom-walker.near-peak .speech {
+    bottom: 50%;
+    left: calc(100% + 9px);
+  }
+  .planner.home .world .walker.custom-walker.near-peak .speech:after {
+    left: -3px;
+    bottom: calc(50% - 4px);
+  }
+}
+@media (max-width: 375px) {
+  .curated button {
+    flex-direction: column;
+    padding-block: 7px;
+    font-size: 0.75rem;
+  }
+  .studio .color-dots i {
+    width: 15px;
+    height: 15px;
+  }
+  .studio .studio-scale,
+  .studio .checkline {
+    font-size: 0.82rem;
+  }
+  .studio .studio-row b {
+    font-size: 0.82rem;
+  }
+  .from-photo button:first-child svg {
+    display: none;
+  }
+  .from-photo button {
+    font-size: 0.76rem;
+  }
+  .color-pane .segment button {
+    font-size: 0.75rem;
+    padding-inline: 5px;
+  }
+  .studio .studio-reset {
+    font-size: 0.74rem;
+    gap: 2px;
+  }
+  .studio-controls .form-actions .push button {
+    padding: 8px 9px;
+    font-size: 0.83rem;
+  }
+}

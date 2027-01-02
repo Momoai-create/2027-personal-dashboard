@@ -28,6 +28,12 @@ python3 "SKILL_DIR/scripts/create_planner.py" --lang en --output "Alex.html" --n
 
 Every generated file has an independent storage key. The generator refuses to overwrite files. For changes to an existing journal, prefer editing the nickname, language, clothing and appearance in that journal. To migrate, export a JSON backup from **Settings → Data & backups**. Confirm the contents before replacing the target journal.
 
+## Custom characters and colors
+
+For a personal image, use **Upload character** on first launch or tap the hiker or desktop palette icon and select **Upload**. Accept PNG, JPG or WebP files up to 20 MB. Users can adjust size, crop to a circle and toggle Cut out when a plain background is detected. The app samples colors locally and previews a matching Storybook scene. In **Art & colors**, try **Remix**, switch to **Geometric**, select one of four palettes or edit the sky, peaks, ground and accent separately. Choose **Apply** to save.
+
+Switching hikers or using **Reset** keeps the upload under **My image**. Use **Remove image** and **Apply** to delete it. Explain that progress cards show the active character and backups include any saved image. Keep personal images out of public templates.
+
 ## Modify the design
 
 Read [the build prompt](PROMPT.en.md) and use the [source repository](https://github.com/Momoai-create/2027-personal-dashboard) to edit `app/planner/`. With Node.js 22.13 or later, run `npm ci` and `npm run check` to build the single-file template. Keep the wide valley on desktop and the dedicated portrait trail on phones. Preserve the shared progress calculation and the hiker’s position along the trail in both views. Changing the language must leave names, amounts, dates, photos and user-entered text intact.

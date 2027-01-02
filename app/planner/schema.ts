@@ -90,6 +90,31 @@ const vision = z.object({
 });
 const win = z.object({ id: uuid, title, date: day });
 const habitsKey = z.object({ title, done: z.boolean() });
+// Small, re-encoded PNGs only. Keep the original and optional cutout together
+// so switching back to an outfit, exporting or undoing never loses a character.
+const png = z
+  .string()
+  .max(200000)
+  .regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/);
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const portrait = z.object({
+  image: png,
+  cutout: png.optional(),
+  colors: z.array(hex).min(1).max(6),
+  active: z.boolean(),
+  transparent: z.boolean(),
+  round: z.boolean(),
+  size: z.number().int().min(75).max(135),
+});
+const appearance = z.object({
+  art: z.enum(['classic', 'storybook']),
+  mode: z.enum(['season', 'sample', 'apricot', 'mint', 'rose', 'iris', 'manual']),
+  variation: z.number().int().min(0).max(2),
+  manual: z.tuple([hex, hex, hex, hex]).optional(),
+});
+export type Portrait = z.infer<typeof portrait>;
+export type Appearance = z.infer<typeof appearance>;
+export type Palette = NonNullable<Appearance['manual']>;
 export const journalSchema = z
   .object({
     format: z.literal(1),
@@ -100,6 +125,8 @@ export const journalSchema = z
       avatar: z.enum(['female', 'male']).nullable().default('female'),
       outfit: season,
       maleOutfit: season.default('auto'),
+      portrait: portrait.optional(),
+      appearance: appearance.optional(),
       period: z.enum(['auto', 'morning', 'day', 'evening', 'night']),
       motion: z.boolean(),
       weekStart: z.union([z.literal(0), z.literal(1)]),

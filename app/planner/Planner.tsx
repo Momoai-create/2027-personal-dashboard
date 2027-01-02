@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {
   ChevronDown,
+  Palette,
   CircleCheck,
   Menu,
   MessagesSquare,
@@ -20,6 +21,7 @@ import {
   X,
   AlertCircle,
 } from 'lucide-react';
+import { originalLook, paint } from './palette';
 import { Scene, Garden } from './Scene';
 import { Welcome } from './Profile';
 import { PhoneNavigation } from './PhoneNavigation';
@@ -167,6 +169,11 @@ function Navigation() {
           <SeasonSwitch mini />
           <div className="row between sidefoot">
             <SaveStatus />
+            <IconButton
+              title={t('角色与配色', 'Character & colors')}
+              icon={Palette}
+              onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}
+            />
             <IconButton title={t('手帐设置', 'Settings')} icon={Settings2} onClick={showSettings} />
           </div>
         </div>
@@ -181,8 +188,11 @@ function Navigation() {
                 t('四季与换装', 'Seasons & outfits'),
                 <div className="stack">
                   <SeasonSwitch />
-                  <button className="light" onClick={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}>
-                    {t('角色换装', 'Hiker & outfit')}
+                  <button
+                    className="light"
+                    onClick={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}
+                  >
+                    {t('角色与配色', 'Character & colors')}
                   </button>
                   <button className="chip" onClick={showSettings}>
                     {t('手帐设置', 'Settings')}
@@ -389,6 +399,8 @@ export default function Planner() {
   const chosenOutfit = avatar === 'male' ? v.maleOutfit : v.outfit;
   const outfit = chosenOutfit === 'auto' ? season : chosenOutfit;
   const period = v.period === 'auto' ? periodAt(hour) : v.period;
+  const look = v.appearance || originalLook;
+  const colors = useMemo(() => paint(look, season, period, v.portrait), [look, season, period, v.portrait]);
   const home = page === 'today';
   const motion = v.motion && !reduce;
   const { percent } = daily(journal, date);
@@ -488,6 +500,9 @@ export default function Planner() {
         className={'planner ' + (home ? 'home' : 'inside') + (motion ? '' : ' still')}
         data-season={season}
         data-period={period}
+        data-art={look.art}
+        data-palette={look.mode}
+        style={colors}
       >
         <Garden home={home} />
         {home && (
@@ -496,9 +511,11 @@ export default function Planner() {
             season={season}
             percent={percent}
             avatar={avatar}
+            photo={v.portrait?.active ? v.portrait : undefined}
+            book={look.art === 'storybook'}
             outfit={outfit}
             motion={motion}
-            wardrobe={() => open(t('换装', 'Wardrobe'), <Wardrobe />)}
+            wardrobe={() => open(t('角色与配色', 'Character & colors'), <Wardrobe />)}
           />
         )}
         <div className="layout">
@@ -530,7 +547,12 @@ export default function Planner() {
                 {notice.verb}
               </button>
             )}
-            <IconButton icon={X} title={t('关闭消息', 'Dismiss')} size={15} onClick={() => setNotice(null)} />
+            <IconButton
+              icon={X}
+              title={t('关闭消息', 'Dismiss')}
+              size={15}
+              onClick={() => setNotice(null)}
+            />
           </div>
         )}
         {session.status === 'failed' && (

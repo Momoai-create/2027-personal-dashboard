@@ -24,6 +24,14 @@
 
 首次打开和「手帐设置」里都可以切换中英文。想直接用英文，打开 [English dashboard](https://momoai-create.github.io/2027-personal-dashboard/?lang=en) 即可。切换语言不会改动已有记录。
 
+## 让自己的角色登山
+
+首次打开可以直接点「上传角色」。已经在用看板的话，点山上的人物或电脑侧栏底部的调色盘，选「上传角色 → 选择图片」。支持 20 MB 以内的 PNG、JPG 和 WebP，透明图或纯色背景效果最好。拖动滑杆调整大小，也可以选「圆形裁剪」。识别出纯色背景时，能勾选或取消「去掉底色」。
+
+看板会在本机从图片取色，先配一幅手绘山景。打开「画风与配色」，点「再配一组」试试其他搭配。也可以在「几何山谷」和「手绘绘本」之间切换，从四套推荐配色里挑一套，或分别调整天空、山峰、山野和点缀。预览满意后点「应用」。
+
+切回女生、男生或点「恢复默认」都会保留图片，随时可在「我的角色」里换回来。想删除时，打开「我的角色」，点「更换图片」旁的垃圾桶，再点「应用」。**进度分享卡会显示当前角色。即使换回内置角色，导出的备份里仍有你保留的图片。**
+
 ## 保存和换设备
 
 新看板从空白开始，截图和录屏里的内容仅供演示。记录和照片保存在当前浏览器中，不会上传到 GitHub。下次用同一个浏览器打开原来的网址或文件就能接着写。离线版下载后用浏览器打开即可。
@@ -32,7 +40,7 @@
 
 ## 发给 Codex 或者 Claude
 
-> 请直接复用 https://github.com/Momoai-create/2027-personal-dashboard 的源码和模板，按 PROMPT.md 制作我的 2027 Personal Dashboard，保留电脑版和手机版、四季晨昏、角色换装、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
+> 请直接复用 https://github.com/Momoai-create/2027-personal-dashboard 的源码和模板，按 PROMPT.md 制作我的 2027 Personal Dashboard，保留电脑版和手机版、四季晨昏、角色换装与上传、图片取色和自选配色、两种山景画风、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
 
 如果对话里打不开 GitHub，可以上传[完整提示词](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-prompt.txt)和[源码压缩包](https://github.com/Momoai-create/2027-personal-dashboard/archive/refs/heads/main.zip)。
 
