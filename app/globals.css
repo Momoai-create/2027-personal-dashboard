@@ -1,3 +1,5 @@
+@import './planner/tint.css';
+@import './planner/usage.css';
 @import './planner/seasons.css';
 @import './planner/views.css';
 @import './planner/phone.css';

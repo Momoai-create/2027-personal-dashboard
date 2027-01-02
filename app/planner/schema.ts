@@ -105,6 +105,14 @@ const portrait = z.object({
   transparent: z.boolean(),
   round: z.boolean(),
   size: z.number().int().min(75).max(135),
+  tint: z
+    .object({
+      source: hex,
+      target: hex,
+      seasonal: z.boolean(),
+      range: z.number().int().min(10).max(110),
+    })
+    .optional(),
 });
 const appearance = z.object({
   art: z.enum(['classic', 'storybook']),

@@ -1,8 +1,8 @@
+import { usePicture } from './PortraitTint';
 import { en, t } from './locale';
 import { memo, useEffect, useState, useRef, type CSSProperties } from 'react';
 import { type Season, type Period, enumerate } from './dates';
 import type { Avatar, Portrait } from './schema';
-import { picture } from './palette';
 import { Storybook } from './Storybook';
 import { Hiker } from './Hiker';
 import { random, Grove, CampLight, Cabin, Tent } from './Scenery';
@@ -475,6 +475,7 @@ export function Scene({
   book,
   photo,
 }: SceneProps) {
+  const img = usePicture(photo, season);
   const [progress, setProgress] = useState(percent / 100);
   const last = useRef(progress);
   useEffect(() => {
@@ -577,7 +578,12 @@ export function Scene({
             {atTop ? t('登顶！', 'Summit!') : Math.round(progress * 100) + '%'}
           </span>
           {photo ? (
-            <img alt="" draggable={false} className={photo.round ? 'round-pic' : ''} src={picture(photo)} />
+            <img
+              alt=""
+              draggable={false}
+              className={photo.round ? 'round-pic' : ''}
+              src={img || photo.image}
+            />
           ) : (
             <Hiker avatar={avatar} season={outfit} celebrate={atTop} />
           )}

@@ -1,3 +1,4 @@
+import { usePicture, PortraitTint } from './PortraitTint';
 import { useState, type CSSProperties } from 'react';
 import {
   Check,
@@ -155,6 +156,7 @@ function Preview({
   const { season, period } = usePlan();
   const book = look.art === 'storybook';
   const wide = usePortrait() && book;
+  const image = usePicture(photo, season);
   return (
     <div
       aria-hidden="true"
@@ -186,7 +188,7 @@ function Preview({
           <img
             className={photo.round ? 'round-pic' : ''}
             alt=""
-            src={picture(photo)}
+            src={image || picture(photo)}
             style={{ '--size': photo.size / 100 } as CSSProperties}
           />
         ) : (
@@ -197,7 +199,7 @@ function Preview({
   );
 }
 
-export function Wardrobe() {
+export function Wardrobe({ startUpload = false }: { startUpload?: boolean }) {
   const {
     journal: { prefs: v },
     season,
@@ -208,10 +210,11 @@ export function Wardrobe() {
   const [avatar, choose] = useState<Avatar>(v.avatar || 'female');
   const [choices, stage] = useState({ female: v.outfit, male: v.maleOutfit });
   const [photo, setPhoto] = useState(v.portrait);
+  const image = usePicture(photo, season);
   const [look, change] = useState(v.appearance || originalLook);
   const [busy, setBusy] = useState(false);
   const [error, failed] = useState(false);
-  const [uploadTab, setUploadTab] = useState(!!photo?.active);
+  const [uploadTab, setUploadTab] = useState(startUpload || !!photo?.active);
   const using = !!photo?.active && uploadTab;
   const outfit = choices[avatar];
   const set = (choice: Preferences['outfit']) => stage((prev) => ({ ...prev, [avatar]: choice }));
@@ -305,7 +308,7 @@ export function Wardrobe() {
                 {photo ? (
                   <>
                     <div className="portrait-tools">
-                      <img src={picture(photo)} alt={t('角色预览', 'Character preview')} />
+                      <img src={image || picture(photo)} alt={t('角色预览', 'Character preview')} />
                       <Upload onLoad={load} busy={busy} setBusy={setBusy}>
                         {t('更换图片', 'Replace image')}
                       </Upload>
@@ -351,6 +354,7 @@ export function Wardrobe() {
                         {t('圆形裁剪', 'Circle crop')}
                       </label>
                     </div>
+                    <PortraitTint photo={photo} season={season} patch={patch} />
                     <button type="button" className="palette-link" onClick={showPaint}>
                       <Dots colors={photo.colors} />
                       <span>{t('调整配色与画风', 'Edit colors & art')}</span>

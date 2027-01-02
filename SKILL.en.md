@@ -32,7 +32,15 @@ Every generated file has an independent storage key. The generator refuses to ov
 
 For a personal image, use **Upload character** on first launch or tap the hiker or desktop palette icon and select **Upload**. Accept PNG, JPG or WebP files up to 20 MB. Users can adjust size, crop to a circle and toggle Cut out when a plain background is detected. The app samples colors locally and previews a matching Storybook scene. In **Art & colors**, try **Remix**, switch to **Geometric**, select one of four palettes or edit the sky, peaks, ground and accent separately. Choose **Apply** to save.
 
+To recolor an uploaded character, choose one of the main colors sampled from the picture, such as the color of a jacket. Let it follow the seasons or pick a fixed replacement color. Widen the range to include similar shades or narrow it if the cheeks change color too. Choose **Apply** to save. Restore the original colors at any time.
+
 Switching hikers or using **Reset** keeps the upload under **My image**. Use **Remove image** and **Apply** to delete it. Explain that progress cards show the active character and backups include any saved image. Keep personal images out of public templates.
+
+## Optional AI usage
+
+Leave this off unless the user asks. On a computer signed in to the Codex CLI, run `python3 "SKILL_DIR/scripts/ai_usage.py"` to update the local file every 60 seconds. Stop with Ctrl+C or pass `--once` for a single reading. Claude Code users can configure `python3 "/absolute/path/to/scripts/ai_usage.py" --claude` as their `statusLine` command to record available limits when the status line updates. Preserve any existing status line configuration.
+
+The helper writes available usage percentages, window lengths and timestamps to `~/dashboard-usage.json`. In **Settings → AI usage**, have the user turn on **Show AI usage on Today** and select this local file in their browser. Where available, **Connect file** checks for changes every 10 seconds while the tab is visible. **Import snapshot** reads it once. Select the file again after reloading or reopening the page. Never request keys, login files or transcripts. Leave missing data unavailable.
 
 ## Modify the design
 

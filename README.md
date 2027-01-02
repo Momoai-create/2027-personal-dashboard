@@ -2,9 +2,19 @@
 
 **简体中文**　·　[English](README.en.md)　｜　[我的 X 主页 @momoai_daily](https://x.com/momoai_daily)
 
+**[体验上传角色和换色](https://momoai-create.github.io/2027-personal-dashboard/?demo=studio)**　·　[查看 AI 额度接入指南](docs/ai-usage.md)
+
 我参考了 [Kamna Bhadoriya（@kamnaBhadoriya）在 X 上分享的 2027 年个人规划手帐](https://x.com/kamnaBhadoriya/status/2137885132271100277)。她把每天的进度画成了一条登山路。我在这个基础上做了一些改动，加上了四季和晨昏的变化，让登山者可以换角色、换衣服，还为手机单独画了一条竖屏山路。
 
 **[打开看板](https://momoai-create.github.io/2027-personal-dashboard/)**　·　[下载离线版](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner.html)　·　[完整提示词](PROMPT.md)　·　[下载 Skill](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-planner-skill.zip)
+
+## 上传角色和换色
+
+[打开体验版](https://momoai-create.github.io/2027-personal-dashboard/?demo=studio)后，「角色与配色」窗口会自动打开，默认角色是女生。点「上传角色 → 选择图片」，换上自己喜欢的角色。**体验版和个人看板分开保存，试色不会影响你的日常记录。**
+
+上传后，在「角色换色」里点「随四季」或「自选」，再从色块中选一个想换掉的颜色。比如想给蓝色外套换色，先选蓝色。如果浅蓝色的背包也跟着变了色，试着缩小取色范围。衣服的阴影没选全，可以把范围调大一点。
+
+选「随四季」，选中的颜色会跟着山景变化。选「自选」，点箭头右侧的色块挑一个替换色，点「应用」保存。想恢复原图，选「原色」再点「应用」。想给背景也配一套颜色，打开「画风与配色」就能试。
 
 ## 看演示
 
@@ -32,6 +42,12 @@
 
 切回女生、男生或点「恢复默认」都会保留图片，随时可在「我的角色」里换回来。想删除时，打开「我的角色」，点「更换图片」旁的垃圾桶，再点「应用」。**进度分享卡会显示当前角色。即使换回内置角色，导出的备份里仍有你保留的图片。**
 
+## 在看板上查看 AI 额度（可选）
+
+想知道 Codex 或 Claude Code 的额度用掉了多少、什么时候重置？在「设置 → AI 额度」打开开关，点「连接文件」，选择本机的额度 JSON。默认关闭，正常使用看板无需配置。
+
+可以用[本地脚本](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/ai_usage.py)生成文件，也可以导入 [Token Monitor](https://github.com/Javis603/token-monitor) 的 `limits` 数据。支持连接文件的桌面版 Chrome 和 Edge 会在页面可见时每 10 秒读取一次，刷新页面后需重选文件。其他浏览器可以手动导入快照。[查看接入步骤和更新频率](docs/ai-usage.md)
+
 ## 保存和换设备
 
 新看板从空白开始，截图和录屏里的内容仅供演示。记录和照片保存在当前浏览器中，不会上传到 GitHub。下次用同一个浏览器打开原来的网址或文件就能接着写。离线版下载后用浏览器打开即可。
@@ -40,7 +56,7 @@
 
 ## 发给 Codex 或者 Claude
 
-> 请直接复用 https://github.com/Momoai-create/2027-personal-dashboard 的源码和模板，按 PROMPT.md 制作我的 2027 Personal Dashboard，保留电脑版和手机版、四季晨昏、角色换装与上传、图片取色和自选配色、两种山景画风、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
+> 请直接复用 https://github.com/Momoai-create/2027-personal-dashboard 的源码和模板，按 PROMPT.md 制作我的 2027 Personal Dashboard，保留电脑版和手机版、四季晨昏、角色换装、图片上传与换色（随季节或自选）、可选的 AI 额度面板、图片取色和自选配色、两种山景画风、登山打卡与全部十个页面，让我第一次打开时自选昵称和角色，验证本地保存和备份恢复后，交付可直接打开的离线 HTML。
 
 如果对话里打不开 GitHub，可以上传[完整提示词](https://github.com/Momoai-create/2027-personal-dashboard/releases/latest/download/four-seasons-prompt.txt)和[源码压缩包](https://github.com/Momoai-create/2027-personal-dashboard/archive/refs/heads/main.zip)。
 

@@ -1,3 +1,4 @@
+import { usePicture } from './PortraitTint';
 import { en, t } from './locale';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, Share } from 'lucide-react';
@@ -7,7 +8,6 @@ import { pretty, weekName } from './dates';
 import { HikerArtwork } from './Hiker';
 import { portraitPoint, PortraitLandscape, PortraitTrail } from './PortraitScene';
 import { Storybook } from './Storybook';
-import { picture } from './palette';
 import { download } from './vault';
 
 // Rasterize this small, dedicated illustration only. No planner content is captured.
@@ -49,6 +49,7 @@ export function ShareDay() {
   const [rendered, setRendered] = useState<{ key: string; file: File }>();
   const avatar = journal.prefs.avatar ?? 'female';
   const photo = journal.prefs.portrait?.active ? journal.prefs.portrait : undefined;
+  const img = usePicture(photo, season);
   const side = photo ? (65 * photo.size) / 100 : 62;
   const book = journal.prefs.appearance?.art === 'storybook';
   const key = [date, season, period, avatar, outfit, percent, n, done, session.written].join('/');
@@ -64,7 +65,7 @@ export function ShareDay() {
   );
   useEffect(() => {
     let current = true;
-    if (poster.current)
+    if (poster.current && (!photo || img))
       renderCard(poster.current)
         .then((blob) => {
           if (current)
@@ -82,7 +83,7 @@ export function ShareDay() {
     return () => {
       current = false;
     };
-  }, [date, key]);
+  }, [date, key, img, !!photo]);
   const native = file && !!navigator.share && navigator.canShare?.({ files: [file] });
   const share = async () => {
     try {
@@ -134,7 +135,7 @@ export function ShareDay() {
                   </clipPath>
                 )}
                 <image
-                  href={picture(photo)}
+                  href={img}
                   x={-side / 2}
                   y={-side}
                   width={side}

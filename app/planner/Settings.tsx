@@ -1,3 +1,4 @@
+import { UsageSettings } from './UsageWidget';
 import { en, t, switchLanguage } from './locale';
 import { useState, useRef } from 'react';
 import {
@@ -319,6 +320,7 @@ export function Settings() {
           <ChevronRight size={16} />
         </span>
       </button>
+      <UsageSettings />
       <button
         className="list-link"
         onClick={() => open(t('选择计划年份', 'Choose planning year'), <YearPicker />)}

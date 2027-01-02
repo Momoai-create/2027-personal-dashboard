@@ -1,3 +1,5 @@
+import { t } from './locale';
+import { makeEntry } from './logic';
 import { blank, journalSchema, type Journal } from './schema';
 import { planningYear, today } from './dates';
 
@@ -8,10 +10,25 @@ const profile =
   typeof config.profile === 'string' && /^[a-z0-9_-]{1,64}$/.test(config.profile)
     ? config.profile
     : 'default';
-export const storageKey = 'four-seasons-planner.v1.' + profile;
+export const studioDemo =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('demo') === 'studio';
+export const storageKey = 'four-seasons-planner.v1.' + (studioDemo ? 'demo.studio' : profile);
 
 export function initialJournal(): Journal {
   const data = blank();
+  if (studioDemo) {
+    data.prefs.avatar = 'female';
+    const day = today();
+    data.words[data.prefs.year || Math.min(2199, planningYear(day))] = t('从容', 'Ease');
+    data.entries = [
+      t('给花浇水', 'Water the plants'),
+      t('读十页书', 'Read ten pages'),
+      t('去公园散步', 'Walk in the park'),
+      t('画一朵花', 'Draw a flower'),
+      t('写睡前日记', 'Write a journal entry'),
+    ].map((title, i) => ({ ...makeEntry('task', day, title), done: i < 2 ? [day] : [] }));
+    return journalSchema.parse(data);
+  }
   for (const key of [
     'name',
     'avatar',

@@ -10,7 +10,8 @@ from create_planner import BASE, MARKER, english_version
 
 NAME = "four-seasons-planner"
 FILES = ("SKILL.md", "SKILL.en.md", "PROMPT.md", "PROMPT.en.md", "index.html",
-         "agents/openai.yaml", "scripts/create_planner.py")
+         "agents/openai.yaml", "scripts/create_planner.py", "scripts/ai_usage.py",
+         "docs/ai-usage.md", "docs/ai-usage.en.md")
 
 
 def main():

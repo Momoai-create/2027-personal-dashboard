@@ -1,6 +1,18 @@
+import { UsageCard } from './UsageWidget';
+import { studioDemo } from './seed';
 import { en, t } from './locale';
 import { useState } from 'react';
-import { Pencil, Plus, ChevronLeft, ChevronRight, Sunrise, Sun, Sunset, Moon, Settings2 } from 'lucide-react';
+import {
+  Pencil,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Sunrise,
+  Sun,
+  Sunset,
+  Moon,
+  Settings2,
+} from 'lucide-react';
 import {
   Add,
   Caption,
@@ -242,7 +254,9 @@ function Priority() {
   const [title, set] = useState('');
   return (
     <Card cls="compact">
-      <h2>{date === now ? t('今天的头等大事', 'Today’s priority') : t('当天的头等大事', 'Top priority')}</h2>
+      <h2>
+        {date === now ? t('今天的头等大事', 'Today’s priority') : t('当天的头等大事', 'Top priority')}
+      </h2>
       {priority ? (
         <PriorityLine day={date} />
       ) : (
@@ -360,7 +374,9 @@ function HabitList() {
               onClick={() => open(t('管理习惯', 'Manage habits'), <HabitManager day={date} />)}
             />
           )}
-          {!!habits.length && <IconButton icon={Plus} title={t('添加习惯', 'Add habit')} onClick={custom} />}
+          {!!habits.length && (
+            <IconButton icon={Plus} title={t('添加习惯', 'Add habit')} onClick={custom} />
+          )}
         </div>
       </Caption>
       {habits.length ? (
@@ -384,7 +400,9 @@ function HabitList() {
           </p>
           <div className="row wrap options">
             {suggested
-              .filter((label) => !journal.habits.some((h) => h.title === label && (!h.end || h.end >= date)))
+              .filter(
+                (label) => !journal.habits.some((h) => h.title === label && (!h.end || h.end >= date)),
+              )
               .map((label) => (
                 <Add
                   key={label}
@@ -439,6 +457,15 @@ export default function Today() {
     <>
       <Hero />
       <div className="stack cards" id="plan" key={date}>
+        <UsageCard />
+        {studioDemo && (
+          <div className="glass row between wrap demo-note">
+            <span>
+              {t('角色体验版 · 示例与个人记录分开保存', 'Character demo · Saved separately from your planner')}
+            </span>
+            <a href={t('?lang=zh', '?lang=en')}>{t('打开我的看板', 'Open my dashboard')} →</a>
+          </div>
+        )}
         <Card cls="row between recap-start">
           <div>
             <h2>{t(`${from} 月回顾`, `My ${from} review`)}</h2>
@@ -475,7 +502,9 @@ export default function Today() {
             )}
           </Card>
           <Card>
-            <Caption title={date === now ? t('今天的安排', 'Today’s schedule') : t('当天的安排', 'Schedule')}>
+            <Caption
+              title={date === now ? t('今天的安排', 'Today’s schedule') : t('当天的安排', 'Schedule')}
+            >
               <IconButton icon={Plus} title={t('添加安排', 'Add a plan')} onClick={addEvent} />
             </Caption>
             {!events.length && !content.length && !goals.length && !steps.length ? (

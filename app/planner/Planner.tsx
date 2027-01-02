@@ -1,3 +1,4 @@
+import { studioDemo } from './seed';
 import { dashboardTitle, en, t } from './locale';
 ('use client');
 import {
@@ -343,6 +344,7 @@ export default function Planner() {
       window.scrollTo(0, 0);
     };
     read();
+    if (studioDemo && !location.hash) open(t('角色与配色', 'Character & colors'), <Wardrobe startUpload />);
     setMounted(true);
     const motion = matchMedia('(prefers-reduced-motion: reduce)'),
       readMotion = () => setReduce(motion.matches);
